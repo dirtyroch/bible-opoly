@@ -1,37 +1,82 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1E3256"/>
-      <stop offset="100%" stop-color="#0E1A30"/>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6b4a28"/>
+      <stop offset="50%" stop-color="#4b3118"/>
+      <stop offset="100%" stop-color="#5f4122"/>
     </linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#F7DC88"/>
-      <stop offset="50%" stop-color="#D4A438"/>
-      <stop offset="100%" stop-color="#9A6E18"/>
+    <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0d79a"/>
+      <stop offset="50%" stop-color="#c9a04a"/>
+      <stop offset="100%" stop-color="#8a6124"/>
     </linearGradient>
-    <linearGradient id="parchment" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FBF5E6"/>
-      <stop offset="100%" stop-color="#EADAB8"/>
-    </linearGradient>
+    <radialGradient id="stone" cx="0.35" cy="0.25" r="0.9">
+      <stop offset="0%" stop-color="#f6ead0"/>
+      <stop offset="60%" stop-color="#ead7b3"/>
+      <stop offset="100%" stop-color="#d8c199"/>
+    </radialGradient>
+    <clipPath id="archClip"><path d="M150 392 L150 236 Q150 128 256 128 Q362 128 362 236 L362 392 Z"/></clipPath>
   </defs>
-  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
-  <rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="url(#gold)" stroke-width="10"/>
-  <rect x="44" y="44" width="424" height="424" rx="60" fill="none" stroke="url(#gold)" stroke-width="3" stroke-opacity="0.5"/>
+  <rect width="512" height="512" rx="96" fill="url(#wood)"/>
+  <g stroke="#3a2612" stroke-opacity="0.35" stroke-width="6">
+    <path d="M70 0 V512 M150 0 V512 M232 0 V512 M300 0 V512 M372 0 V512 M446 0 V512"/>
+  </g>
+  <g stroke="#8a6438" stroke-opacity="0.35" stroke-width="3">
+    <path d="M108 0 V512 M190 0 V512 M266 0 V512 M336 0 V512 M410 0 V512 M480 0 V512"/>
+  </g>
+  <rect x="22" y="22" width="468" height="468" rx="78" fill="none" stroke="url(#bronze)" stroke-width="12"/>
+  <rect x="44" y="44" width="424" height="424" rx="60" fill="url(#stone)" stroke="#a8743a" stroke-width="4"/>
 
-  <!-- Open Illuminated Book / Board Crest -->
-  <path d="M116 320 C116 250, 226 244, 256 276 C286 244, 396 250, 396 320 L396 372 C340 348, 286 352, 256 382 C226 352, 172 348, 116 372 Z" fill="url(#parchment)" stroke="url(#gold)" stroke-width="8" stroke-linejoin="round"/>
-  <line x1="256" y1="276" x2="256" y2="382" stroke="#9A6E18" stroke-width="5"/>
-
-  <!-- Golden Crown & Rays -->
-  <g transform="translate(256, 175)">
-    <path d="M-86 34 L-102 -36 L-44 6 L0 -66 L44 6 L102 -36 L86 34 Z" fill="url(#gold)" stroke="#FFF3C8" stroke-width="4" stroke-linejoin="round"/>
-    <rect x="-86" y="34" width="172" height="22" rx="8" fill="url(#gold)" stroke="#FFF3C8" stroke-width="3"/>
-    <circle cx="0" cy="-70" r="10" fill="#FFF3C8"/>
-    <circle cx="-102" cy="-40" r="8" fill="#FFF3C8"/>
-    <circle cx="102" cy="-40" r="8" fill="#FFF3C8"/>
+  <!-- Olive branches -->
+  <g fill="#7d9a4a" stroke="#4f6a2c" stroke-width="2">
+    <path d="M118 372 Q96 300 118 226" fill="none" stroke="#6d7f3a" stroke-width="5"/>
+    <ellipse cx="104" cy="340" rx="9" ry="18" transform="rotate(-30 104 340)"/>
+    <ellipse cx="128" cy="326" rx="9" ry="18" transform="rotate(30 128 326)"/>
+    <ellipse cx="100" cy="296" rx="9" ry="18" transform="rotate(-30 100 296)"/>
+    <ellipse cx="124" cy="282" rx="9" ry="18" transform="rotate(30 124 282)"/>
+    <ellipse cx="104" cy="252" rx="9" ry="18" transform="rotate(-30 104 252)"/>
+    <ellipse cx="122" cy="232" rx="9" ry="16" transform="rotate(20 122 232)"/>
+    <path d="M394 372 Q416 300 394 226" fill="none" stroke="#6d7f3a" stroke-width="5"/>
+    <ellipse cx="408" cy="340" rx="9" ry="18" transform="rotate(30 408 340)"/>
+    <ellipse cx="384" cy="326" rx="9" ry="18" transform="rotate(-30 384 326)"/>
+    <ellipse cx="412" cy="296" rx="9" ry="18" transform="rotate(30 412 296)"/>
+    <ellipse cx="388" cy="282" rx="9" ry="18" transform="rotate(-30 388 282)"/>
+    <ellipse cx="408" cy="252" rx="9" ry="18" transform="rotate(30 408 252)"/>
+    <ellipse cx="390" cy="232" rx="9" ry="16" transform="rotate(-20 390 232)"/>
   </g>
 
-  <!-- Banner Ribbon -->
-  <rect x="74" y="394" width="364" height="58" rx="14" fill="#A93226" stroke="url(#gold)" stroke-width="5"/>
-  <text x="256" y="434" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="36" letter-spacing="4" fill="#FBF5E6">BIBLE-OPOLY</text>
+  <!-- Stone archway -->
+  <path d="M136 400 L136 234 Q136 112 256 112 Q376 112 376 234 L376 400 Z" fill="#c9ad7e" stroke="#8a6124" stroke-width="5"/>
+  <path d="M150 392 L150 236 Q150 128 256 128 Q362 128 362 236 L362 392 Z" fill="#1f6f78" opacity="0.18"/>
+  <g clip-path="url(#archClip)" stroke="#a88a58" stroke-width="3" opacity="0.8">
+    <path d="M136 170 H376 M136 214 H376 M136 262 H376 M136 310 H376 M136 358 H376"/>
+    <path d="M200 128 V170 M312 128 V170 M256 170 V214 M186 214 V262 M326 214 V262 M226 262 V310 M296 262 V310 M186 310 V358 M326 310 V358 M256 358 V400"/>
+  </g>
+  <path d="M150 392 L150 236 Q150 128 256 128 Q362 128 362 236 L362 392" fill="none" stroke="#8a6124" stroke-width="4"/>
+  <path d="M172 390 L172 240 Q172 150 256 150 Q340 150 340 240 L340 390" fill="none" stroke="#b8542f" stroke-width="3" stroke-dasharray="8 7" opacity="0.8"/>
+
+  <!-- Palm -->
+  <g>
+    <path d="M256 392 Q252 350 258 318" fill="none" stroke="#7a5512" stroke-width="6" stroke-linecap="round"/>
+    <g fill="#6f8f3e" stroke="#4f6a2c" stroke-width="1.5">
+      <path d="M258 318 Q226 300 206 312 Q230 314 258 324 Z"/>
+      <path d="M258 318 Q290 300 310 312 Q286 314 258 324 Z"/>
+      <path d="M258 318 Q236 288 222 282 Q240 300 258 322 Z"/>
+      <path d="M258 318 Q280 288 294 282 Q276 300 258 322 Z"/>
+      <path d="M258 318 Q254 286 258 276 Q264 288 260 322 Z"/>
+    </g>
+  </g>
+
+  <!-- Golden crown -->
+  <g transform="translate(256, 92)">
+    <path d="M-62 26 L-74 -26 L-32 4 L0 -48 L32 4 L74 -26 L62 26 Z" fill="url(#bronze)" stroke="#6e4d12" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="-62" y="26" width="124" height="16" rx="6" fill="url(#bronze)" stroke="#6e4d12" stroke-width="3"/>
+    <circle cx="0" cy="-14" r="6" fill="#b8542f"/>
+    <circle cx="-74" cy="-30" r="6" fill="#1f6f78"/>
+    <circle cx="74" cy="-30" r="6" fill="#1f6f78"/>
+  </g>
+
+  <!-- Terracotta banner -->
+  <rect x="84" y="404" width="344" height="56" rx="14" fill="#b8542f" stroke="url(#bronze)" stroke-width="5"/>
+  <text x="256" y="443" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="34" letter-spacing="4" fill="#fdf3dc">BIBLE-OPOLY</text>
 </svg>

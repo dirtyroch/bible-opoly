@@ -4,8 +4,8 @@
   "description": "Exact official Monopoly rules on a chronological Biblical board with optional house rules.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#162238",
-  "theme_color": "#1E3256",
+  "background_color": "#4b3118",
+  "theme_color": "#4b3118",
   "icons": [
     {
       "src": "/icons/icon-192.png",

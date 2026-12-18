@@ -45,6 +45,72 @@
     gasp: ['/sounds/gasp.mp3'],
   };
 
+  // ---- Inline SVG icon set (Jerusalem Limestone & Olivewood) ----
+  const SVG = {
+    basket: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 14h20l-2.5 12h-15z" fill="#b8742a" stroke="#5a3410" stroke-width="1.4"/><path d="M9 14c0-6 14-6 14 0" fill="none" stroke="#5a3410" stroke-width="1.8"/><path d="M10 18h12M10.8 22h10.4" stroke="#f3d69a" stroke-width="1.2"/><ellipse cx="16" cy="13.5" rx="6" ry="1.8" fill="#fff7df"/></svg>',
+    scroll: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 6h16v20H8z" fill="#f1d58a" stroke="#7a5512" stroke-width="1.3"/><rect x="5" y="4.5" width="22" height="4" rx="2" fill="#c89a3a" stroke="#7a5512" stroke-width="1.2"/><rect x="5" y="23.5" width="22" height="4" rx="2" fill="#c89a3a" stroke="#7a5512" stroke-width="1.2"/><path d="M11 12h10M11 16h10M11 20h7" stroke="#7a5512" stroke-width="1.3" stroke-linecap="round"/></svg>',
+    wheat: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29V8" stroke="#8a6414" stroke-width="1.8" stroke-linecap="round"/><g fill="#d6a12c" stroke="#8a6414" stroke-width=".8"><ellipse cx="16" cy="5" rx="2.4" ry="3.4"/><ellipse cx="11.5" cy="10" rx="2.2" ry="3.4" transform="rotate(-35 11.5 10)"/><ellipse cx="20.5" cy="10" rx="2.2" ry="3.4" transform="rotate(35 20.5 10)"/><ellipse cx="11.5" cy="16" rx="2.2" ry="3.4" transform="rotate(-35 11.5 16)"/><ellipse cx="20.5" cy="16" rx="2.2" ry="3.4" transform="rotate(35 20.5 16)"/></g></svg>',
+    coins: '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="23" rx="10" ry="4" fill="#b9851d" stroke="#6d4a0a" stroke-width="1.2"/><ellipse cx="16" cy="19.5" rx="10" ry="4" fill="#e3b23c" stroke="#6d4a0a" stroke-width="1.2"/><ellipse cx="16" cy="16" rx="10" ry="4" fill="#f0c65a" stroke="#6d4a0a" stroke-width="1.2"/><ellipse cx="16" cy="12.5" rx="10" ry="4" fill="#f7d77d" stroke="#6d4a0a" stroke-width="1.2"/></svg>',
+    ark: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 19h26l-4 8H7z" fill="#8a5528" stroke="#4a2a10" stroke-width="1.3"/><path d="M9 12h14v7H9z" fill="#b87a3e" stroke="#4a2a10" stroke-width="1.2"/><path d="M7 12l9-6 9 6z" fill="#d39a55" stroke="#4a2a10" stroke-width="1.2"/><path d="M2 28c3 2 5-1 8 0s5 2 8 0 5-1 8 0 4 0 4 0" stroke="#2f7f8a" stroke-width="1.6" fill="none"/></svg>',
+    chariot: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c3 4 5 6 3 11-1 2-4 2-5 0-1-3 1-6 2-11z" fill="#f0a12a" stroke="#a33b10" stroke-width="1"/><circle cx="10" cy="23" r="5" fill="none" stroke="#c9972e" stroke-width="2"/><circle cx="22" cy="23" r="5" fill="none" stroke="#c9972e" stroke-width="2"/><path d="M7 20h18l-2-7H10z" fill="#b5551f" stroke="#5a2a0c" stroke-width="1.2"/></svg>',
+    road: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 29L13 4h6l7 25z" fill="#8c7a5c" stroke="#4d4028" stroke-width="1.2"/><path d="M16 7v4M16 14v4M16 21v5" stroke="#f4e7c4" stroke-width="1.8"/><circle cx="16" cy="5" r="3" fill="#fff4b8" opacity=".9"/></svg>',
+    ladder: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 3v26M22 3v26" stroke="#8a5a24" stroke-width="2.4" stroke-linecap="round"/><path d="M10 8h12M10 13h12M10 18h12M10 23h12" stroke="#b8833c" stroke-width="2"/><path d="M24 3l2 2-2 2-2-2z" fill="#fff3b0"/></svg>',
+    flame: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="11" y="24" width="10" height="5" rx="1.5" fill="#8a6a3a" stroke="#4d3a18" stroke-width="1"/><path d="M16 3c4 6 7 8 6 14a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 2 2 0 0-2 0-4 1-7z" fill="#f28a1c" stroke="#a33b10" stroke-width="1.1"/><path d="M16 11c2 3 3 4 2.5 7a2.6 2.6 0 0 1-5 0c0-2 1.5-4 2.5-7z" fill="#ffe27a"/></svg>',
+    well: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 15h18v12H7z" fill="#b9a27a" stroke="#5a4a2c" stroke-width="1.2"/><path d="M7 19h18M7 23h18M13 15v12M19 15v12" stroke="#7a6844" stroke-width=".8"/><path d="M5 14L16 5l11 9" fill="none" stroke="#7a4a22" stroke-width="2.2"/><path d="M16 13v5" stroke="#5a4a2c" stroke-width="1"/><path d="M16 20c-2 2-2 4 0 5 2-1 2-3 0-5z" fill="#2f8a92"/></svg>',
+    sunrise: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="9" fill="#f6c343" stroke="#b8831d" stroke-width="1.2"/><path d="M24 8v6M9 27H4M44 27h-5M13 16l-3.5-3.5M35 16l3.5-3.5" stroke="#d69a1f" stroke-width="2.2" stroke-linecap="round"/><path d="M5 35h38M8 40h32" stroke="#8a6a2a" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    lion: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l4 5 6-2-1 6 6 2-4 5 3 6-6 1-1 6-6-3-6 3-1-6-6-1 3-6-4-5 6-2-1-6 6 2z" fill="#b8742a" stroke="#6e3f12" stroke-width="1.2"/><circle cx="24" cy="22" r="10" fill="#e3a94c" stroke="#6e3f12" stroke-width="1.1"/><circle cx="20.5" cy="20.5" r="1.4" fill="#2a1a08"/><circle cx="27.5" cy="20.5" r="1.4" fill="#2a1a08"/><path d="M22 25h4l-2 2z" fill="#6e3f12"/><path d="M24 27v1.5M21 29.5c2 1.5 4 1.5 6 0" stroke="#6e3f12" stroke-width="1" fill="none"/><rect x="12" y="37" width="3" height="7" fill="#5a5f6b"/><rect x="21" y="37" width="3" height="7" fill="#5a5f6b"/><rect x="30" y="37" width="3" height="7" fill="#5a5f6b"/></svg>',
+    dove: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 26c6 2 11-1 14-6 2-4 6-6 9-5 2 .6 3 2 3 3l5 2-5 2c-1 6-6 11-13 11-6 0-10-3-13-7z" fill="#f4f7fb" stroke="#6b7f99" stroke-width="1.3"/><path d="M20 22c-3-6-1-11 4-14-1 6 1 9 4 11" fill="#f4f7fb" stroke="#6b7f99" stroke-width="1.2"/><circle cx="32" cy="17.5" r="1" fill="#1b2230"/><path d="M5 19c5 0 8 1 10 3" stroke="#6f9a3c" stroke-width="1.6" fill="none"/><ellipse cx="6" cy="17.5" rx="2.5" ry="1.3" fill="#7fae46" transform="rotate(-30 6 17.5)"/></svg>',
+    scales: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8v32M14 40h20" stroke="#7a5512" stroke-width="2.4" stroke-linecap="round"/><path d="M8 14h32" stroke="#b8892a" stroke-width="2.2" stroke-linecap="round"/><path d="M8 14l-5 11h10zM40 14l-5 11h10z" fill="#e3b84e" stroke="#7a5512" stroke-width="1.1"/><circle cx="24" cy="8" r="2.5" fill="#e3b84e" stroke="#7a5512"/></svg>',
+    chapel: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v3M6.8 2.2h2.4" stroke="#f6e7bd" stroke-width="1.1"/><path d="M4 8l4-4 4 4z" fill="#e8c98a" stroke="#5a3a12" stroke-width=".8"/><rect x="4.5" y="8" width="7" height="6.5" fill="#f3e3bd" stroke="#5a3a12" stroke-width=".8"/><path d="M7 14.5v-3a1 1 0 0 1 2 0v3" fill="#6b4420"/></svg>',
+    temple: '<svg viewBox="0 0 22 16" aria-hidden="true"><path d="M2 6l9-4.5L20 6z" fill="#e8c98a" stroke="#5a1a12" stroke-width=".8"/><rect x="3" y="6" width="16" height="1.6" fill="#c4623a"/><g fill="#f6ecd2" stroke="#6b4420" stroke-width=".5"><rect x="4" y="7.6" width="2" height="6"/><rect x="8" y="7.6" width="2" height="6"/><rect x="12" y="7.6" width="2" height="6"/><rect x="16" y="7.6" width="2" height="6"/></g><rect x="2" y="13.4" width="18" height="1.8" fill="#b8843f" stroke="#5a3a12" stroke-width=".6"/></svg>',
+    key: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12.5 12H21M18 12v3.5M15.5 12v2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s-7-6.4-7-12a7 7 0 0 1 14 0c0 5.6-7 12-7 12z" fill="#c4623a" stroke="#7a3418" stroke-width="1.2"/><circle cx="12" cy="10" r="2.6" fill="#fbeecd"/></svg>',
+    crown: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36l-2-20 12 8 8-14 8 14 12-8-2 20z" fill="#e8c98a" stroke="#7a5512" stroke-width="1.6" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="5" rx="2" fill="#c9a04a" stroke="#7a5512" stroke-width="1.4"/><circle cx="24" cy="9" r="2.4" fill="#1f6f78"/><circle cx="24" cy="28" r="3" fill="#c4623a"/></svg>',
+    soundOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
+    soundOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  };
+
+  const TOKEN_SVG = {
+    dove: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13c3 1 6-.5 7.5-3 1-2 3-3 4.5-2.5l3 1.2-2.6 1.1c-.4 3-3 5.4-6.4 5.4-2.6 0-4.6-1.2-6-2.2z" fill="#fff"/><path d="M9.5 11c-1.5-3-.5-5.5 2-7-.4 3 .4 4.5 2 5.5" fill="#fff"/></svg>',
+    crown: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l-1-10 6 4 4-7 4 7 6-4-1 10z" fill="#fff"/><rect x="3" y="18.5" width="18" height="2.5" rx="1" fill="#fff"/></svg>',
+    ark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14h20l-3 6H5z" fill="#fff"/><path d="M7 9h10v5H7z" fill="#fff" opacity=".9"/><path d="M5 9l7-5 7 5z" fill="#fff"/></svg>',
+    harp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V5c0-2 3-3 6-2 4 1 7 5 7 9v9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M6 21h13" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M9.5 6.5V19M13 8.5V19M16.5 12V19" stroke="#fff" stroke-width="1.1"/></svg>',
+    staff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21V8c0-3-1.5-5-4-5S6 5 6.5 7.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    fish: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-5 9-6.5 13-3l4-3v12l-4-3c-4 3.5-10 2-13-3z" fill="#fff"/><circle cx="8" cy="11" r="1" fill="#333"/></svg>',
+    olive: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C8 14 12 9 20 4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><g fill="#fff"><ellipse cx="8" cy="13" rx="3" ry="1.5" transform="rotate(-55 8 13)"/><ellipse cx="11" cy="15" rx="3" ry="1.5" transform="rotate(30 11 15)"/><ellipse cx="12" cy="9" rx="3" ry="1.5" transform="rotate(-55 12 9)"/><ellipse cx="15" cy="11" rx="3" ry="1.5" transform="rotate(30 15 11)"/><ellipse cx="16.5" cy="5.5" rx="3" ry="1.5" transform="rotate(-40 16.5 5.5)"/></g></svg>',
+    scroll: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="1" fill="#fff"/><rect x="4" y="2.5" width="16" height="3" rx="1.5" fill="#fff"/><rect x="4" y="18.5" width="16" height="3" rx="1.5" fill="#fff"/><path d="M9 10h6M9 13h6" stroke="#555" stroke-width="1.1"/></svg>',
+    lamp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3c1.5 2.5 2.5 3.5 2 5.5" stroke="#ffe08a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M3 15c0-3 4-4.5 9-4.5s7 1 9 2.5c-1.5 3-5 4.5-9.5 4.5S3 17 3 15z" fill="#fff"/><path d="M6 19h10" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    lion: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="2.2 1.6"/><circle cx="12" cy="12.5" r="5.2" fill="#fff"/><circle cx="10.3" cy="11.8" r=".9" fill="#333"/><circle cx="13.7" cy="11.8" r=".9" fill="#333"/></svg>',
+  };
+
+  function tokenSvg(id) {
+    return TOKEN_SVG[id] || TOKEN_SVG.dove;
+  }
+
+  function centerArtSvg() {
+    let left = '';
+    let right = '';
+    for (let k = 0; k < 5; k++) {
+      const y = 440 - k * 40;
+      left += '<ellipse cx="' + (34 + k * 4) + '" cy="' + (y - 8) + '" rx="14" ry="6" transform="rotate(-40 ' + (34 + k * 4) + ' ' + (y - 8) + ')"/><ellipse cx="' + (76 - k * 2) + '" cy="' + (y - 20) + '" rx="14" ry="6" transform="rotate(35 ' + (76 - k * 2) + ' ' + (y - 20) + ')"/>';
+      right += '<ellipse cx="' + (466 - k * 4) + '" cy="' + (y - 8) + '" rx="14" ry="6" transform="rotate(40 ' + (466 - k * 4) + ' ' + (y - 8) + ')"/><ellipse cx="' + (424 + k * 2) + '" cy="' + (y - 20) + '" rx="14" ry="6" transform="rotate(-35 ' + (424 + k * 2) + ' ' + (y - 20) + ')"/>';
+    }
+    return '<svg class="center-art" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs><linearGradient id="bo-arch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe0c2"/><stop offset="1" stop-color="#d9c39a"/></linearGradient></defs>' +
+      '<g opacity=".55">' +
+      '<path d="M120 470 L120 250 Q120 120 250 120 Q380 120 380 250 L380 470" fill="none" stroke="#9a7b48" stroke-width="10"/>' +
+      '<path d="M140 470 L140 252 Q140 140 250 140 Q360 140 360 252 L360 470" fill="url(#bo-arch)" stroke="#b3925c" stroke-width="2"/>' +
+      '<path d="M160 470 L160 256 Q160 160 250 160 Q340 160 340 256 L340 470" fill="none" stroke="#b3925c" stroke-width="2" stroke-dasharray="10 6"/>' +
+      '<g stroke="#b3925c" stroke-width="1.4" opacity=".7"><path d="M140 300 H170 M140 340 H170 M140 380 H170 M140 420 H170 M330 300 H360 M330 340 H360 M330 380 H360 M330 420 H360"/><path d="M190 150 L196 172 M230 140 L232 162 M270 140 L268 162 M310 150 L304 172"/></g>' +
+      '</g>' +
+      '<g stroke="#6f7f3a" stroke-width="2.5" fill="#8a9a48" opacity=".7">' +
+      '<path d="M30 470 C60 400, 70 330, 60 260" fill="none"/><g>' + left + '</g>' +
+      '<path d="M470 470 C440 400, 430 330, 440 260" fill="none"/><g>' + right + '</g>' +
+      '</g>' +
+      '<g transform="translate(250 470)" opacity=".5"><path d="M0 0 C-6 -60, 4 -110, 0 -160" stroke="#8a5a2c" stroke-width="8" fill="none"/><g fill="#6f8a3a"><path d="M0 -160 C-40 -180, -70 -170, -90 -150 C-60 -166, -30 -160, 0 -150Z"/><path d="M0 -160 C40 -180, 70 -170, 90 -150 C60 -166, 30 -160, 0 -150Z"/><path d="M0 -160 C-30 -200, -50 -206, -70 -196 C-44 -196, -20 -180, 0 -156Z"/><path d="M0 -160 C30 -200, 50 -206, 70 -196 C44 -196, 20 -180, 0 -156Z"/><path d="M0 -160 C-8 -200, -4 -214, 0 -222 C4 -214, 8 -200, 0 -160Z"/></g></g>' +
+      '</svg>';
+  }
+
   function playSound(name) {
     if (soundMuted) return;
     const list = SOUND_FILES[name];
@@ -79,7 +145,7 @@
   }
 
   function tokenInfo(tokenId) {
-    if (!META) return { emoji: '🕊️', color: '#2E6FA3', name: 'Dove' };
+    if (!META) return { id: 'dove', color: '#2E6FA3', name: 'Dove' };
     return META.tokens.find((t) => t.id === tokenId) || META.tokens[0];
   }
 
@@ -149,7 +215,7 @@
       .map(
         (t) => `
       <button type="button" class="token-chip ${selectedToken === t.id ? 'selected' : ''}" data-token="${t.id}">
-        <span class="t-emoji">${t.emoji}</span>
+        <span class="t-emoji" style="background:${t.color}">${tokenSvg(t.id)}</span>
         <span class="t-name">${esc(t.name)}</span>
       </button>`
       )
@@ -165,7 +231,7 @@
 
   function updateSoundBtn() {
     const btn = $('btn-sound-toggle');
-    if (btn) btn.textContent = soundMuted ? '🔇' : '🔊';
+    if (btn) btn.innerHTML = soundMuted ? SVG.soundOff : SVG.soundOn;
   }
 
   function emitAction(event, payload = {}) {
@@ -365,7 +431,7 @@
         return `
         <div class="lobby-player-item">
           <div class="lobby-player-left">
-            <span class="token-avatar" style="background:${t.color}">${t.emoji}</span>
+            <span class="token-avatar" style="background:${t.color}">${tokenSvg(t.id)}</span>
             <div>
               <strong>${esc(p.name)}</strong> ${p.id === myPlayerId ? '<span class="mini-tag">You</span>' : ''}
               ${p.id === state.hostId ? '<span class="mini-tag">Host</span>' : ''}
@@ -388,7 +454,7 @@
       .map(
         (t) => `
       <button type="button" class="token-chip ${me && me.token === t.id ? 'selected' : ''}" data-ltoken="${t.id}" ${taken.has(t.id) ? 'disabled' : ''}>
-        <span class="t-emoji">${t.emoji}</span>
+        <span class="t-emoji" style="background:${t.color}">${tokenSvg(t.id)}</span>
         <span class="t-name">${esc(t.name)}</span>
       </button>`
       )
@@ -462,7 +528,7 @@
       const winner = getPlayer(state.winnerId);
       $('victory-title').textContent = winner ? `${winner.name} Wins!` : 'Game Over!';
       $('victory-subtitle').textContent = winner
-        ? `${tokenInfo(winner.token).emoji} Finished with $${winner.cash.toLocaleString()} after ${state.turnNumber} turns.`
+        ? `${esc(tokenInfo(winner.token).name)} · Finished with $${winner.cash.toLocaleString()} after ${state.turnNumber} turns.`
         : '';
       $('btn-rematch').style.display = state.hostId === myPlayerId ? '' : 'none';
       $('modal-victory').classList.remove('hidden');
@@ -483,16 +549,16 @@
   }
 
   function spaceIcon(space) {
-    if (space.type === 'chest') return '🧺';
-    if (space.type === 'chance') return '📜';
-    if (space.type === 'tax') return space.index === 4 ? '🌾' : '🪙';
+    if (space.type === 'chest') return SVG.basket;
+    if (space.type === 'chance') return SVG.scroll;
+    if (space.type === 'tax') return space.index === 4 ? SVG.wheat : SVG.coins;
     if (space.type === 'railroad') {
-      if (space.index === 5) return '⛵';
-      if (space.index === 15) return '🔥';
-      if (space.index === 25) return '🛤️';
-      return '🪜';
+      if (space.index === 5) return SVG.ark;
+      if (space.index === 15) return SVG.chariot;
+      if (space.index === 25) return SVG.road;
+      return SVG.ladder;
     }
-    if (space.type === 'utility') return space.index === 12 ? '🔥' : '💧';
+    if (space.type === 'utility') return space.index === 12 ? SVG.flame : SVG.well;
     return '';
   }
 
@@ -548,7 +614,7 @@
     if (state.phase === 'await_roll') {
       let html = '';
       if (me.inJail) {
-        html += `<button class="btn btn-primary btn-sm" data-act="rollDice">🎲 Roll for Doubles (${me.jailTurns + 1}/3)</button>`;
+        html += `<button class="btn btn-primary btn-sm" data-act="rollDice">Roll for Doubles (${me.jailTurns + 1}/3)</button>`;
         if (me.cash >= 50) {
           html += `<button class="btn btn-gold btn-sm" data-act="payJailFine">Pay $50 Fine</button>`;
         }
@@ -556,7 +622,7 @@
           html += `<button class="btn btn-emerald btn-sm" data-act="useJailCard">Use Free Card</button>`;
         }
       } else {
-        html += `<button class="btn btn-primary btn-sm" data-act="rollDice">🎲 ${state.canRollAgain ? 'Roll Again (Doubles!)' : 'Roll Dice'}</button>`;
+        html += `<button class="btn btn-primary btn-sm" data-act="rollDice">${state.canRollAgain ? 'Roll Again (Doubles!)' : 'Roll Dice'}</button>`;
       }
       return html;
     }
@@ -575,7 +641,7 @@
     }
 
     if (state.phase === 'await_end_turn') {
-      return `<button class="btn btn-primary btn-sm" data-act="endTurn">End Turn ➜</button>`;
+      return `<button class="btn btn-primary btn-sm" data-act="endTurn">End Turn →</button>`;
     }
 
     return '';
@@ -619,22 +685,22 @@
         ? `<div class="space-tokens">${playersHere
             .map((p) => {
               const t = tokenInfo(p.token);
-              return `<span class="board-token ${p.id === state.currentPlayerId ? 'active-turn' : ''}" style="background:${t.color}" title="${esc(p.name)}${p.inJail ? " (In Lion's Den)" : ''}">${t.emoji}</span>`;
+              return `<span class="board-token ${p.id === state.currentPlayerId ? 'active-turn' : ''}" style="background:${t.color}" title="${esc(p.name)}${p.inJail ? " (In Lion's Den)" : ''}">${tokenSvg(t.id)}</span>`;
             })
             .join('')}</div>`
         : '';
 
       if (pos.edge === 'corner') {
         const cornerMeta = {
-          0: { emoji: '🌅', title: 'GENESIS', sub: 'Collect $200' },
-          10: { emoji: '🦁', title: "LION'S DEN", sub: 'Just Visiting' },
-          20: { emoji: '🕊️', title: 'SABBATH REST', sub: state.houseRules.freeParkingJackpot ? `Pot: $${state.freeParkingPot}` : 'Free Parking' },
-          30: { emoji: '⚖️', title: "GO TO DEN", sub: "Lion's Den" },
+          0: { icon: SVG.sunrise, title: 'GENESIS', sub: 'Collect $200' },
+          10: { icon: SVG.lion, title: "LION'S DEN", sub: 'Just Visiting' },
+          20: { icon: SVG.dove, title: 'SABBATH REST', sub: state.houseRules.freeParkingJackpot ? `Pot: ${state.freeParkingPot}` : 'Free Parking' },
+          30: { icon: SVG.scales, title: 'GO TO DEN', sub: "Lion's Den" },
         }[space.index];
 
         html += `
-          <div class="space corner ${isCurrentLanding ? 'highlight-space' : ''}" style="grid-row:${pos.row};grid-column:${pos.col}" data-space="${space.index}">
-            <div class="corner-emoji">${cornerMeta.emoji}</div>
+          <div class="space corner corner-${space.index} ${isCurrentLanding ? 'highlight-space' : ''}" style="grid-row:${pos.row};grid-column:${pos.col}" data-space="${space.index}">
+            <div class="corner-emoji">${cornerMeta.icon}</div>
             <div class="corner-title">${cornerMeta.title}</div>
             <div class="corner-sub">${cornerMeta.sub}</div>
             ${tokensHtml}
@@ -647,9 +713,9 @@
       if (space.type === 'property') {
         let bld = '';
         if (prop && prop.houses === 5) {
-          bld = '<span class="hotel-pip" title="Temple (Hotel)"></span>';
+          bld = '<span class="temple-pip" title="Temple (Hotel)">' + SVG.temple + '</span>';
         } else if (prop && prop.houses > 0) {
-          bld = '<span class="house-pip" title="Chapel"></span>'.repeat(prop.houses);
+          bld = '<span class="chapel-pip" title="Chapel">' + SVG.chapel + '</span>'.repeat(prop.houses);
         }
         bandHtml = `<div class="color-band" style="background:${space.color}">${bld}</div>`;
       }
@@ -661,7 +727,7 @@
         <div class="space ${pos.edge} ${prop && prop.mortgaged ? 'mortgaged' : ''} ${isCurrentLanding ? 'highlight-space' : ''}" style="grid-row:${pos.row};grid-column:${pos.col}" data-space="${space.index}">
           ${bandHtml}
           <div class="space-body">
-            <div class="space-name">${esc(space.shortName)}</div>
+            <div class="space-name${space.shortName.length >= 9 && !space.shortName.includes(' ') ? ' tight' : ''}">${esc(space.shortName)}</div>
             ${icon ? `<div class="space-icon">${icon}</div>` : ''}
             ${priceStr ? `<div class="space-price">${priceStr}</div>` : ''}
           </div>
@@ -677,28 +743,29 @@
     const latestLog = state.log.length ? state.log[state.log.length - 1].text : 'Roll the dice to begin!';
     const turnText = current
       ? current.id === myPlayerId
-        ? `Your Turn · ${tokenInfo(current.token).emoji} ${esc(current.name)}`
-        : `${tokenInfo(current.token).emoji} ${esc(current.name)}'s Turn`
+        ? `<span class="turn-tok" style="background:${tokenInfo(current.token).color}">${tokenSvg(current.token)}</span> Your Turn · ${esc(current.name)}`
+        : `<span class="turn-tok" style="background:${tokenInfo(current.token).color}">${tokenSvg(current.token)}</span> ${esc(current.name)}'s Turn`
       : '';
 
     const cardBanner = state.lastCard
-      ? `<div class="center-card-toast"><strong>${state.lastCard.deck === 'chance' ? '📜 Prophecy' : '🧺 Manna Chest'}: ${esc(state.lastCard.title)}</strong> — ${esc(state.lastCard.text)}</div>`
+      ? `<div class="center-card-toast"><strong>${state.lastCard.deck === 'chance' ? '<span class="mini-ico">' + SVG.scroll + '</span> Prophecy' : '<span class="mini-ico">' + SVG.basket + '</span> Manna Chest'}: ${esc(state.lastCard.title)}</strong> — ${esc(state.lastCard.text)}</div>`
       : '';
 
     html += `
       <div class="board-center">
+        ${centerArtSvg()}
         <div class="center-top-row">
           <div class="deck-pad manna">
-            <div class="deck-icon">🧺</div>
+            <div class="deck-icon">${SVG.basket}</div>
             <div class="deck-label">MANNA CHEST</div>
           </div>
           <div class="center-crest">
             <h1>BIBLE-OPOLY</h1>
             <div class="crest-sub">Genesis to Heaven</div>
-            ${state.houseRules.freeParkingJackpot ? `<div class="pot-banner">🕊️ Sabbath Pot: $${state.freeParkingPot}</div>` : ''}
+            ${state.houseRules.freeParkingJackpot ? `<div class="pot-banner"><span class="mini-ico">${SVG.dove}</span> Sabbath Pot: $${state.freeParkingPot}</div>` : ''}
           </div>
           <div class="deck-pad prophecy">
-            <div class="deck-icon">📜</div>
+            <div class="deck-icon">${SVG.scroll}</div>
             <div class="deck-label">PROPHECY</div>
           </div>
         </div>
@@ -752,14 +819,14 @@
         return `
         <div class="player-card ${isCurrent ? 'current' : ''} ${p.bankrupt ? 'bankrupt' : ''}">
           <div class="player-card-left">
-            <span class="token-avatar" style="background:${t.color}">${t.emoji}</span>
+            <span class="token-avatar" style="background:${t.color}">${tokenSvg(t.id)}</span>
             <div class="player-meta">
               <div class="player-name">${esc(p.name)} ${p.id === myPlayerId ? '(You)' : ''}</div>
-              <div class="player-loc">📍 ${esc(loc)}</div>
+              <div class="player-loc"><span class="mini-ico pin">${SVG.pin}</span>${esc(loc)}</div>
               <div class="player-tags">
                 <span class="mini-tag">${propCount} prop${propCount === 1 ? '' : 's'}</span>
-                ${p.jailCardsCount > 0 ? `<span class="mini-tag">🗝️ ${p.jailCardsCount}</span>` : ''}
-                ${p.inJail ? '<span class="mini-tag jail">🦁 In Den</span>' : ''}
+                ${p.jailCardsCount > 0 ? `<span class="mini-tag key">${SVG.key} ${p.jailCardsCount}</span>` : ''}
+                ${p.inJail ? '<span class="mini-tag jail">In Den</span>' : ''}
                 ${p.bankrupt ? '<span class="mini-tag jail">Bankrupt</span>' : ''}
               </div>
             </div>
@@ -803,15 +870,15 @@
         <div class="prop-group-card">
           <div class="prop-group-head" style="background:${color}">
             <span>${esc(groupTitle)} (${items.length}/${totalInGroup})</span>
-            ${isMono ? '<span>★ MONOPOLY</span>' : ''}
+            ${isMono ? '<span>MONOPOLY</span>' : ''}
           </div>
           ${items
             .map(({ space, prop }) => {
               const bldText =
                 prop.houses === 5
-                  ? '🏛️ Temple (Hotel)'
+                  ? '<span class="mini-ico">' + SVG.temple + '</span> Temple (Hotel)'
                   : prop.houses > 0
-                  ? '⛪'.repeat(prop.houses) + ` (${prop.houses})`
+                  ? ('<span class="mini-ico">' + SVG.chapel + '</span>').repeat(prop.houses) + ` (${prop.houses})`
                   : prop.mortgaged
                   ? 'Mortgaged'
                   : 'Unimproved';
@@ -828,12 +895,12 @@
                 <div class="prop-row-btns">
                   ${
                     isMono && !prop.mortgaged && prop.houses < 5
-                      ? `<button class="btn btn-xs btn-emerald" data-build="${space.index}" title="Build ($${space.houseCost})">+⛪</button>`
+                      ? `<button class="btn btn-xs btn-emerald" data-build="${space.index}" title="Build ($${space.houseCost})">+<span class="mini-ico">${SVG.chapel}</span></button>`
                       : ''
                   }
                   ${
                     prop.houses > 0
-                      ? `<button class="btn btn-xs btn-outline" data-sell="${space.index}" title="Sell (+$${Math.floor(space.houseCost / 2)})">-⛪</button>`
+                      ? `<button class="btn btn-xs btn-outline" data-sell="${space.index}" title="Sell (+$${Math.floor(space.houseCost / 2)})">−<span class="mini-ico">${SVG.chapel}</span></button>`
                       : ''
                   }
                   ${
@@ -903,7 +970,7 @@
 
         return `
         <div class="trade-card">
-          <div><strong>${esc(from?.name)}</strong> ➜ <strong>${esc(to?.name)}</strong></div>
+          <div><strong>${esc(from?.name)}</strong> → <strong>${esc(to?.name)}</strong></div>
           <div class="small">Offers: ${esc(offerList)}</div>
           <div class="small">Requests: ${esc(reqList)}</div>
           <div style="display:flex;gap:6px;margin-top:8px;">
@@ -1039,7 +1106,7 @@
       .map(
         (m) => `
       <div class="chat-msg">
-        <span class="chat-author">${tokenInfo(m.token).emoji} ${esc(m.senderName)}:</span>
+        <span class="chat-author"><span class="chat-tok" style="background:${tokenInfo(m.token).color}">${tokenSvg(m.token)}</span>${esc(m.senderName)}:</span>
         <span>${esc(m.text)}</span>
       </div>`
       )
@@ -1106,7 +1173,7 @@
     if (prop) {
       const bld =
         prop.houses === 5
-          ? '🏛️ Temple'
+          ? '<span class="mini-ico">' + SVG.temple + '</span> Temple'
           : prop.houses > 0
           ? `${prop.houses} Chapel${prop.houses > 1 ? 's' : ''}`
           : prop.mortgaged
@@ -1114,7 +1181,7 @@
           : 'Unimproved';
       ownerBar = `
         <div class="deed-owner-bar">
-          <span>Owner: <strong>${owner ? `${tokenInfo(owner.token).emoji} ${esc(owner.name)}` : 'Bank (Unowned)'}</strong></span>
+          <span>Owner: <strong>${owner ? `<span class="chat-tok" style="background:${tokenInfo(owner.token).color}">${tokenSvg(owner.token)}</span>${esc(owner.name)}` : 'Bank (Unowned)'}</strong></span>
           <span>${owner ? bld : ''}</span>
         </div>`;
 
@@ -1169,7 +1236,7 @@
       <div class="auction-bid-box">
         <div class="small muted">CURRENT HIGHEST BID</div>
         <div class="auction-price">$${a.highestBid}</div>
-        <div class="small">${leader ? `Leader: <strong>${tokenInfo(leader.token).emoji} ${esc(leader.name)}</strong>` : 'No bids yet — starting at $1'}</div>
+        <div class="small">${leader ? `Leader: <strong><span class="chat-tok" style="background:${tokenInfo(leader.token).color}">${tokenSvg(leader.token)}</span>${esc(leader.name)}</strong>` : 'No bids yet — starting at $1'}</div>
       </div>
       <div class="small muted center-text" style="margin-bottom:8px;">
         Active Bidders: ${a.activeBidderIds.map((id) => esc(getPlayer(id)?.name)).join(', ')}
@@ -1212,9 +1279,9 @@
     }
     const labels = activeHouseRuleLabels(state.houseRules);
     if (labels.length === 0) {
-      box.innerHTML = '<strong>✅ Official Rules Active in This Room:</strong> No house rules enabled — pure official Monopoly rules.';
+      box.innerHTML = '<strong>Official Rules Active in This Room:</strong> No house rules enabled — pure official Monopoly rules.';
     } else {
-      box.innerHTML = `<strong>✨ Active House Rules in This Room:</strong> ${labels.map((l) => `<span class="mini-tag">${esc(l)}</span>`).join(' ')}`;
+      box.innerHTML = `<strong>Active House Rules in This Room:</strong> ${labels.map((l) => `<span class="mini-tag">${esc(l)}</span>`).join(' ')}`;
     }
   }
 
