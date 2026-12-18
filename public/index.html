@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Bible-opoly · Roch Games</title>
+  <meta name="description" content="Bible-opoly — Exact official Monopoly rules on a chronological Biblical board from Genesis to Heaven, with optional house rules." />
+  <meta name="theme-color" content="#162238" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ========== HOME / LANDING VIEW ========== -->
+  <main id="view-home" class="view active">
+    <div class="home-card">
+      <div class="home-brand">
+        <img src="/logo.svg" alt="Bible-opoly Crest" class="home-logo" />
+        <div>
+          <h1 class="brand-title">BIBLE-OPOLY</h1>
+          <p class="brand-sub">Genesis to Heaven · Exact Official Rules + Optional House Rules</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="input-name">Your Name</label>
+        <input id="input-name" type="text" maxlength="20" placeholder="Enter your name (no account needed)" autocomplete="nickname" />
+      </div>
+
+      <div class="form-group">
+        <label>Choose Your Biblical Token</label>
+        <div id="home-token-grid" class="token-grid"></div>
+      </div>
+
+      <div class="home-actions">
+        <button id="btn-create-room" class="btn btn-primary btn-lg">Create New Table</button>
+        <div class="divider-or"><span>OR JOIN A TABLE</span></div>
+        <div class="join-row">
+          <input id="input-room-code" type="text" maxlength="6" placeholder="ROOM CODE" class="code-input" />
+          <button id="btn-join-room" class="btn btn-gold btn-lg">Join</button>
+        </div>
+      </div>
+
+      <div class="home-footer">
+        <button id="btn-home-rules" class="btn-link">📜 Official Rules &amp; House Rules Guide</button>
+        <span class="dot-sep">·</span>
+        <span class="muted">2–10 Players · Solo with AI Bots</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========== LOBBY VIEW ========== -->
+  <section id="view-lobby" class="view">
+    <header class="topbar">
+      <div class="topbar-left">
+        <img src="/logo.svg" alt="" class="mini-logo" />
+        <span class="topbar-title">BIBLE-OPOLY</span>
+        <button id="btn-copy-code-lobby" class="pill pill-gold" title="Click to copy invite link">
+          Room: <strong id="lobby-room-code">----</strong> 📋
+        </button>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-lobby-rules" class="btn btn-ghost btn-sm">📜 Rules</button>
+        <button id="btn-leave-lobby" class="btn btn-ghost btn-sm">Leave</button>
+      </div>
+    </header>
+
+    <div class="lobby-grid">
+      <div class="parchment-panel">
+        <div class="panel-head">
+          <h2>Players at the Table <span id="lobby-player-count" class="badge">0/10</span></h2>
+          <button id="btn-add-bot" class="btn btn-sm btn-gold">+ Add AI Bot</button>
+        </div>
+        <div id="lobby-players" class="lobby-player-list"></div>
+
+        <div class="lobby-token-section">
+          <label class="small-label">Switch Your Token</label>
+          <div id="lobby-token-grid" class="token-grid compact"></div>
+        </div>
+
+        <div class="lobby-start-bar">
+          <button id="btn-start-game" class="btn btn-primary btn-lg btn-block">Start Bible-opoly</button>
+          <p id="lobby-start-hint" class="muted center-text"></p>
+        </div>
+      </div>
+
+      <div class="lobby-right-col">
+        <div class="parchment-panel">
+          <div class="panel-head">
+            <h2>Rules &amp; House Rules</h2>
+            <span id="lobby-rules-status" class="badge badge-official">Official Rules</span>
+          </div>
+          <p class="rules-intro">Exact official Monopoly rules are active by default. The host may enable optional house rules below:</p>
+
+          <div class="house-rule-row">
+            <div>
+              <strong>Starting Cash</strong>
+              <div class="rule-desc">Official US Monopoly starts at $1,500</div>
+            </div>
+            <select id="rule-startingCash" class="select-sm">
+              <option value="1500">$1,500 (Official)</option>
+              <option value="2000">$2,000</option>
+              <option value="2500">$2,500</option>
+            </select>
+          </div>
+
+          <label class="house-rule-row toggle-row">
+            <div>
+              <strong>Sabbath Rest Jackpot</strong>
+              <div class="rule-desc">Taxes &amp; bank fines build a pot collected on Sabbath Rest</div>
+            </div>
+            <input type="checkbox" id="rule-freeParkingJackpot" />
+          </label>
+
+          <label class="house-rule-row toggle-row sub-rule" id="row-freeParkingBase500">
+            <div>
+              <strong>Seed $500 Base Pot</strong>
+              <div class="rule-desc">Start &amp; refill Sabbath Rest pot at $500</div>
+            </div>
+            <input type="checkbox" id="rule-freeParkingBase500" />
+          </label>
+
+          <label class="house-rule-row toggle-row">
+            <div>
+              <strong>Double Genesis Salary</strong>
+              <div class="rule-desc">Landing directly on Genesis (GO) pays $400 instead of $200</div>
+            </div>
+            <input type="checkbox" id="rule-doubleGo" />
+          </label>
+
+          <label class="house-rule-row toggle-row">
+            <div>
+              <strong>No Auctions</strong>
+              <div class="rule-desc">Declining an unowned property leaves it unowned</div>
+            </div>
+            <input type="checkbox" id="rule-noAuctions" />
+          </label>
+
+          <label class="house-rule-row toggle-row">
+            <div>
+              <strong>No Rent in Lion's Den</strong>
+              <div class="rule-desc">Players inside the Lion's Den cannot collect rent</div>
+            </div>
+            <input type="checkbox" id="rule-noRentInJail" />
+          </label>
+
+          <label class="house-rule-row toggle-row">
+            <div>
+              <strong>Snake Eyes Bonus</strong>
+              <div class="rule-desc">Rolling 1+1 awards $100 from the Bank</div>
+            </div>
+            <input type="checkbox" id="rule-snakeEyesBonus" />
+          </label>
+
+          <label class="house-rule-row toggle-row">
+            <div>
+              <strong>Fast Start</strong>
+              <div class="rule-desc">Deal 2 random properties to each player at game start</div>
+            </div>
+            <input type="checkbox" id="rule-fastStart" />
+          </label>
+        </div>
+
+        <div class="parchment-panel lobby-chat-panel">
+          <div class="panel-head"><h3>Table Chat</h3><span class="muted small">Unfiltered · Links/Phones Hidden</span></div>
+          <div id="lobby-chat-messages" class="chat-messages"></div>
+          <form id="lobby-chat-form" class="chat-form">
+            <input id="lobby-chat-input" type="text" maxlength="260" placeholder="Say hello..." autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ACTIVE GAME VIEW ========== -->
+  <section id="view-game" class="view">
+    <header class="topbar">
+      <div class="topbar-left">
+        <img src="/logo.svg" alt="" class="mini-logo" />
+        <span class="topbar-title">BIBLE-OPOLY</span>
+        <button id="btn-copy-code-game" class="pill pill-gold" title="Copy Room Code">
+          <strong id="game-room-code">----</strong>
+        </button>
+        <div class="pill pill-bank" title="Bank Housing Supply (Official 32 Chapels / 12 Temples)">
+          ⛪ <span id="bank-houses">32</span> &nbsp;·&nbsp; 🏛️ <span id="bank-hotels">12</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-active-rules-pill" class="pill pill-rules" title="View Rules & Active House Rules">Official Rules</button>
+        <button id="btn-sound-toggle" class="btn btn-ghost btn-sm" title="Toggle Sound">🔊</button>
+        <button id="btn-game-rules" class="btn btn-ghost btn-sm">? Rules</button>
+      </div>
+    </header>
+
+    <div class="game-layout">
+      <!-- Board Stage -->
+      <div class="board-stage">
+        <div id="board" class="monopoly-board" role="region" aria-label="Bible-opoly Game Board">
+          <!-- 40 spaces + center injected by app.js -->
+        </div>
+      </div>
+
+      <!-- Mobile Quick Action Bar (visible <= 860px) -->
+      <div id="mobile-action-bar" class="mobile-action-bar"></div>
+
+      <!-- Side Panel (Desktop/Tesla right sidebar, Phone bottom panel) -->
+      <aside class="side-panel">
+        <nav class="panel-tabs" role="tablist">
+          <button class="tab-btn active" data-tab="players">Players</button>
+          <button class="tab-btn" data-tab="props">My Props</button>
+          <button class="tab-btn" data-tab="trade">Trade <span id="badge-trade" class="dot-badge hidden"></span></button>
+          <button class="tab-btn" data-tab="log">Log</button>
+          <button class="tab-btn" data-tab="chat">Chat <span id="badge-chat" class="dot-badge hidden"></span></button>
+        </nav>
+
+        <div id="tab-players" class="tab-pane active">
+          <div id="game-players-list" class="game-players-list"></div>
+        </div>
+
+        <div id="tab-props" class="tab-pane">
+          <div id="my-props-list" class="my-props-list"></div>
+        </div>
+
+        <div id="tab-trade" class="tab-pane">
+          <div id="pending-trades-box"></div>
+          <div id="trade-builder-box" class="trade-builder"></div>
+        </div>
+
+        <div id="tab-log" class="tab-pane">
+          <div id="game-log-list" class="game-log-list"></div>
+        </div>
+
+        <div id="tab-chat" class="tab-pane chat-pane">
+          <div id="game-chat-messages" class="chat-messages"></div>
+          <form id="game-chat-form" class="chat-form">
+            <input id="game-chat-input" type="text" maxlength="260" placeholder="Chat with the table..." autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm">Send</button>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ========== TITLE DEED MODAL ========== -->
+  <div id="modal-deed" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card deed-modal">
+      <button class="modal-close" data-close="modal-deed" aria-label="Close">&times;</button>
+      <div id="deed-content"></div>
+    </div>
+  </div>
+
+  <!-- ========== LIVE AUCTION MODAL ========== -->
+  <div id="modal-auction" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card auction-modal">
+      <div id="auction-content"></div>
+    </div>
+  </div>
+
+  <!-- ========== HOW TO PLAY & RULES MODAL ========== -->
+  <div id="modal-rules" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card rules-modal">
+      <button class="modal-close" data-close="modal-rules" aria-label="Close">&times;</button>
+      <h2 class="modal-title">📜 Bible-opoly · Official Rules</h2>
+      <div id="rules-dynamic-house" class="active-house-box"></div>
+      <div class="rules-scroll">
+        <h3>1. Objective &amp; Starting</h3>
+        <p>Journey chronologically through the Bible from <strong>Genesis (GO)</strong> through Egypt, the Wilderness, Bethlehem, Nazareth, Colossae, Rome, and all the way to the <strong>Pearly Gates</strong> and <strong>Heaven</strong>. The last solvent player wins! Everyone starts with $1,500 (unless a House Rule changes starting cash).</p>
+
+        <h3>2. Passing Genesis (GO) &amp; Doubles</h3>
+        <ul>
+          <li>Collect <strong>$200</strong> every time you pass or land on Genesis (GO).</li>
+          <li>Rolling <strong>doubles</strong> grants an extra roll. Rolling <strong>3 consecutive doubles</strong> sends you immediately to the <strong>Lion's Den (Jail)</strong> without collecting $200.</li>
+        </ul>
+
+        <h3>3. Buying &amp; Live Auctions</h3>
+        <ul>
+          <li>When you land on an unowned property, you may buy it at list price or decline.</li>
+          <li>Under official rules, declining an unowned property triggers an immediate <strong>Live Auction</strong> open to all solvent players (including the player who declined), starting at $1.</li>
+        </ul>
+
+        <h3>4. Monopolies, Chapels (Houses) &amp; Temples (Hotels)</h3>
+        <ul>
+          <li>Owning all properties in a color group doubles the base rent on unimproved, unmortgaged properties in that group.</li>
+          <li>You may build <strong>Chapels</strong> (up to 4) and upgrade to a <strong>Temple</strong> (Hotel) only when you own the full color group with <strong>zero mortgaged properties</strong> in it.</li>
+          <li><strong>Even Building &amp; Selling:</strong> You must build and sell evenly across all properties in a color group.</li>
+          <li><strong>Housing Shortage Rule:</strong> The Bank holds exactly <strong>32 Chapels</strong> and <strong>12 Temples</strong>. If the Bank runs out, no more can be built until players sell or upgrade.</li>
+          <li>Selling a Chapel or Temple back to the Bank returns <strong>50%</strong> of its cost.</li>
+        </ul>
+
+        <h3>5. Sacred Journeys (Railroads) &amp; Living Signs (Utilities)</h3>
+        <ul>
+          <li><strong>Railroads</strong> (Noah's Ark, Elijah's Chariot, Road to Damascus, Jacob's Ladder): Rent is <strong>$25 / $50 / $100 / $200</strong> depending on whether the owner holds 1, 2, 3, or 4.</li>
+          <li><strong>Utilities</strong> (Pillar of Fire, Well of Jacob): Rent is <strong>4× dice roll</strong> if 1 owned, or <strong>10× dice roll</strong> if both owned.</li>
+        </ul>
+
+        <h3>6. Lion's Den (Jail)</h3>
+        <ul>
+          <li>Escape by paying a <strong>$50 fine</strong> before rolling, using a <strong>Get Out of the Lion's Den Free</strong> card, or rolling <strong>doubles</strong> (escaping by doubles moves you that roll with no extra turn).</li>
+          <li>On your <strong>3rd failed roll</strong>, you must pay $50 and move that roll.</li>
+          <li>Under official rules, players inside the Lion's Den still collect rent, bid in auctions, trade, and build.</li>
+        </ul>
+
+        <h3>7. Mortgaging, Trading &amp; Bankruptcy</h3>
+        <ul>
+          <li><strong>Mortgaging:</strong> Allowed only when no property in that color group has buildings. Pays 50% of list price; mortgaged properties collect no rent. Unmortgaging costs <strong>mortgage + 10% interest</strong> (rounded up).</li>
+          <li><strong>Trading:</strong> Trade cash, unimproved properties, and Get Out of the Lion's Den Free cards. Receiving a mortgaged property immediately charges 10% interest.</li>
+          <li><strong>Debt &amp; Bankruptcy:</strong> If you cannot cover rent, tax, or a card, you may sell buildings, mortgage properties, or trade to pay it. Bankruptcy to a player transfers all remaining assets (buildings sold at 50%); bankruptcy to the Bank returns properties unmortgaged and immediately auctions them.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== VICTORY MODAL ========== -->
+  <div id="modal-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card victory-modal">
+      <div class="victory-crown">👑</div>
+      <h2 id="victory-title">Victory!</h2>
+      <p id="victory-subtitle" class="muted"></p>
+      <div class="victory-actions">
+        <button id="btn-rematch" class="btn btn-primary btn-lg">Play Again</button>
+        <button class="btn btn-ghost btn-lg" data-close="modal-victory">View Board</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
