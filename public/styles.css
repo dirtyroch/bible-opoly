@@ -1934,3 +1934,18 @@ input[type="text"]:focus, input[type="number"]:focus, select:focus {
   .space.corner .space-tokens { grid-template-columns: repeat(5, auto); }
   .space.corner .board-token { width: 13px; height: 13px; }
 }
+
+/* ---- Topbar audio toggles: high-contrast cream/gold on olivewood ---- */
+#btn-sound-toggle, #btn-music-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #f5ecd7;
+  background: rgba(255, 240, 210, 0.12);
+  border-color: rgba(232, 201, 138, 0.7);
+}
+#btn-sound-toggle .ui-ico, #btn-music-toggle .ui-ico,
+#btn-sound-toggle svg, #btn-music-toggle svg { width: 19px; height: 19px; color: #f5ecd7; }
+#btn-sound-toggle:hover, #btn-music-toggle:hover { background: rgba(255, 240, 210, 0.24); }
+#btn-music-toggle.is-off, #btn-sound-toggle.is-off { color: #e0cfae; opacity: 0.85; }
+@media (max-width: 600px) {
+  #btn-sound-toggle, #btn-music-toggle { padding: 5px 7px; }
+}

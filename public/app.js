@@ -9,6 +9,7 @@
   let myRoomCode = sessionStorage.getItem('bibleopoly_room') || null;
   let selectedToken = 'dove';
   let soundMuted = localStorage.getItem('bibleopoly_muted') === '1';
+  let musicMuted = localStorage.getItem('bibleopoly_music_muted') === '1';
   let lastSoundSeq = 0;
   let openDeedIndex = null;
   let activeTab = 'players';
@@ -67,6 +68,8 @@
     pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s-7-6.4-7-12a7 7 0 0 1 14 0c0 5.6-7 12-7 12z" fill="#c4623a" stroke="#7a3418" stroke-width="1.2"/><circle cx="12" cy="10" r="2.6" fill="#fbeecd"/></svg>',
     crown: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36l-2-20 12 8 8-14 8 14 12-8-2 20z" fill="#e8c98a" stroke="#7a5512" stroke-width="1.6" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="5" rx="2" fill="#c9a04a" stroke="#7a5512" stroke-width="1.4"/><circle cx="24" cy="9" r="2.4" fill="#1f6f78"/><circle cx="24" cy="28" r="3" fill="#c4623a"/></svg>',
     soundOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
+    musicOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 20.5V9.5C5.5 5.2 9.5 3 14 3c2.6 0 4.5.9 4.5.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3.5 20.5h17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 19.5V7.2M12.3 19.5V4.6M15.6 19.5V4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    musicOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 20.5V9.5C5.5 5.2 9.5 3 14 3c2.6 0 4.5.9 4.5.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3.5 20.5h17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 19.5V7.2M12.3 19.5V4.6M15.6 19.5V4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
     soundOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   };
 
@@ -121,6 +124,76 @@
       a.volume = 0.45;
       a.play().catch(() => {});
     } catch (_) {}
+  }
+
+
+  // ---- Background music: solo old Irish harp (looping, gentle level) ----
+  const MUSIC_VOLUME = 0.28;
+  let bgm = null;
+  let bgmFade = null;
+  let bgmUnlocked = false;
+
+  function getBgm() {
+    if (!bgm) {
+      bgm = new Audio('/sounds/bgm-harp.mp3');
+      bgm.loop = true;
+      bgm.preload = 'auto';
+      bgm.volume = 0;
+    }
+    return bgm;
+  }
+
+  function fadeBgm(target, ms, done) {
+    const a = getBgm();
+    if (bgmFade) clearInterval(bgmFade);
+    const from = a.volume;
+    const t0 = performance.now();
+    bgmFade = setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      a.volume = Math.max(0, Math.min(1, from + (target - from) * k));
+      if (k >= 1) {
+        clearInterval(bgmFade);
+        bgmFade = null;
+        if (done) done();
+      }
+    }, 50);
+  }
+
+  function startMusic() {
+    if (musicMuted) return;
+    const a = getBgm();
+    a.play().then(() => fadeBgm(MUSIC_VOLUME, 1500)).catch(() => {});
+  }
+
+  function stopMusic() {
+    if (!bgm) return;
+    fadeBgm(0, 600, () => { if (musicMuted && bgm) bgm.pause(); });
+  }
+
+  // Browsers block autoplay until the user interacts, so start on the first gesture.
+  function unlockMusic() {
+    if (bgmUnlocked) return;
+    bgmUnlocked = true;
+    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((ev) => document.removeEventListener(ev, unlockMusic, true));
+    startMusic();
+  }
+
+  function setupMusic() {
+    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((ev) => document.addEventListener(ev, unlockMusic, true));
+    document.addEventListener('visibilitychange', () => {
+      if (!bgm || !bgmUnlocked || musicMuted) return;
+      if (document.hidden) bgm.pause();
+      else startMusic();
+    });
+  }
+
+  function updateMusicBtn() {
+    const btn = $('btn-music-toggle');
+    if (!btn) return;
+    btn.innerHTML = musicMuted ? SVG.musicOff : SVG.musicOn;
+    btn.title = musicMuted ? 'Turn music on' : 'Turn music off';
+    btn.setAttribute('aria-pressed', musicMuted ? 'false' : 'true');
+    btn.classList.toggle('is-off', musicMuted);
   }
 
   function $(id) {
@@ -186,6 +259,8 @@
 
     renderHomeTokens();
     updateSoundBtn();
+    updateMusicBtn();
+    setupMusic();
     bindStaticEvents();
 
     // Check ?room=XXXX query param
@@ -319,6 +394,16 @@
       soundMuted = !soundMuted;
       localStorage.setItem('bibleopoly_muted', soundMuted ? '1' : '0');
       updateSoundBtn();
+    });
+
+    // Music toggle
+    $('btn-music-toggle').addEventListener('click', () => {
+      musicMuted = !musicMuted;
+      localStorage.setItem('bibleopoly_music_muted', musicMuted ? '1' : '0');
+      updateMusicBtn();
+      bgmUnlocked = true;
+      if (musicMuted) stopMusic();
+      else startMusic();
     });
 
     // Rules modal triggers
