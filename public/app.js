@@ -1081,10 +1081,10 @@
       if (space.type === 'property') {
         let bld = '';
         if (prop && prop.houses === 5) {
-          bld = '<span class="temple-pip" title="Temple (Hotel)">' + SVG.temple + '</span><span class="bld-count temple" title="Temple (Hotel)">&#9733;T</span>';
+          bld = '<span class="temple-pip" title="Temple (Hotel)">' + SVG.temple + '</span>';
         } else if (prop && prop.houses > 0) {
-          bld = '<span class="chapel-pips">' + '<span class="chapel-pip" title="Chapel">' + SVG.chapel + '</span>'.repeat(prop.houses) + '</span>' +
-            `<span class="bld-count" title="${prop.houses} Chapel${prop.houses > 1 ? 's' : ''}">${prop.houses}H</span>`;
+          bld = '<span class="chapel-pips" title="' + prop.houses + ' Chapel' + (prop.houses > 1 ? 's' : '') + '">' +
+            '<span class="chapel-pip">' + SVG.chapel + '</span>'.repeat(prop.houses) + '</span>';
         }
         bandHtml = `<div class="color-band" style="background:${space.color}">${bld}</div>`;
       }
