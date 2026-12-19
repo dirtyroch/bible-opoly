@@ -2190,3 +2190,76 @@ input[type="text"]:focus, input[type="number"]:focus, select:focus {
   .space.owned .space-price { font-size: 5px; }
   .edge-top .owner-banner { bottom: calc(25% + 1px); }
 }
+
+/* ================= v5: bigger pieces + mobile scaling/accessibility ================= */
+/* Turn title: icon + name stay centered and wrap instead of clipping */
+.turn-status-line {
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+  line-height: 1.15;
+  row-gap: 2px;
+}
+.turn-status-text {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: center;
+  text-wrap: balance;
+}
+.center-stage { max-width: min(400px, 100%); box-sizing: border-box; }
+
+/* Bigger, clearer pieces */
+.turn-tok.piece-slot { width: 34px; height: 43px; }
+.board-token.piece-token { width: clamp(19px, 2.6vw, 30px); height: clamp(24px, 3.3vw, 38px); }
+.space.corner .board-token.piece-token { width: clamp(13px, 1.75vw, 21px); height: clamp(17px, 2.25vw, 27px); }
+.token-avatar.piece-slot { width: 42px; height: 54px; }
+
+@media (max-width: 860px) {
+  .turn-tok.piece-slot { width: 32px; height: 41px; }
+  .turn-status-line { font-size: clamp(11px, 3.2vw, 14px); gap: 5px; padding: 0 2px; }
+  .center-stage { padding: 8px 8px; }
+  .board-token.piece-token { width: 17px; height: 22px; }
+  .space.corner .board-token.piece-token { width: 11px; height: 14px; }
+  .token-avatar.piece-slot { width: 38px; height: 48px; }
+
+  /* Touch targets */
+  .btn, .btn-sm, .btn-xs { min-height: 42px; }
+  .mobile-action-bar .btn { min-height: 46px; min-width: 104px; font-size: 0.95rem; }
+  .tab-btn { min-height: 44px; }
+  .topbar .btn-sm, #btn-music-toggle, #btn-sound-toggle, #btn-game-rules { min-height: 40px; min-width: 40px; }
+  .topbar .pill { min-height: 36px; }
+  .modal-close { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .modal-card .btn { min-height: 44px; }
+  .lobby-player-item .btn, .lobby-player-item button { min-height: 40px; }
+  .chat-form button, .chat-form .btn { min-height: 42px; }
+  #btn-home-rules { min-height: 42px; }
+  select { min-height: 40px; }
+}
+@media (max-width: 380px) {
+  .turn-status-line { font-size: 11.5px; }
+  .turn-tok.piece-slot { width: 30px; height: 38px; }
+}
+
+/* v5: mortgaged side tiles - owner badge sits bottom-right, clear of the name and the MORTGAGED stamp */
+.edge-left.mortgaged .owner-banner { top: auto; bottom: 2px; left: auto; right: 2px; }
+.edge-right.mortgaged .owner-banner { top: auto; bottom: 2px; right: auto; left: 2px; }
+.edge-left.mortgaged .mort-stamp { justify-content: flex-start; }
+.edge-right.mortgaged .mort-stamp { justify-content: flex-end; }
+
+/* v5: rules title never runs under the close button; bigger trade property pills on mobile */
+.rules-modal .modal-title { padding-right: 40px; }
+@media (max-width: 860px) {
+  .trade-prop-pill { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+  .pill.btn-copy, #btn-copy-code-lobby, #btn-copy-code-game { min-height: 40px; }
+  .rule-toggle-row label, label:has(> input[type="checkbox"]) { min-height: 40px; display: flex; align-items: center; }
+  input[type="checkbox"] { width: 22px; height: 22px; }
+}
+@media (max-width: 860px) {
+  .edge-left.mortgaged .mort-stamp span, .edge-right.mortgaged .mort-stamp span { font-size: 3.6px; letter-spacing: 0; }
+  .edge-left.mortgaged .owner-banner, .edge-right.mortgaged .owner-banner { bottom: 1px; }
+}
+@media (max-width: 380px) {
+  .edge-left.mortgaged .mort-stamp span, .edge-right.mortgaged .mort-stamp span { font-size: 3.1px; }
+}

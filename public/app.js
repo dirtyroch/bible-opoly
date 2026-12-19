@@ -1112,8 +1112,8 @@
     const latestLog = state.log.length ? state.log[state.log.length - 1].text : 'Roll the dice to begin!';
     const turnText = current
       ? current.id === myPlayerId
-        ? `<span class="turn-tok piece-slot">${pieceSvg(current.token, tokenInfo(current.token).color)}</span> Your Turn · ${esc(current.name)}`
-        : `<span class="turn-tok piece-slot">${pieceSvg(current.token, tokenInfo(current.token).color)}</span> ${esc(current.name)}'s Turn`
+        ? `<span class="turn-tok piece-slot">${pieceSvg(current.token, tokenInfo(current.token).color)}</span> <span class="turn-status-text">Your Turn · ${esc(current.name)}</span>`
+        : `<span class="turn-tok piece-slot">${pieceSvg(current.token, tokenInfo(current.token).color)}</span> <span class="turn-status-text">${esc(current.name)}'s Turn</span>`
       : '';
 
     const cardBanner = state.lastCard
