@@ -2154,7 +2154,8 @@ input[type="text"]:focus, input[type="number"]:focus, select:focus {
 .edge-left .owner-banner { left: 2px; right: auto; }
 .edge-right .owner-banner { right: 2px; left: auto; }
 .edge-bottom .owner-banner { left: 2px; transform: none; bottom: 1px; }
-.edge-top .owner-banner { left: 2px; transform: none; top: 1px; }
+.edge-top .owner-banner { left: 2px; transform: none; top: auto; bottom: 25%; }
+.edge-top.type-railroad .owner-banner, .edge-top.type-utility .owner-banner { bottom: 2px; }
 .edge-bottom .space-body { padding-bottom: 2px; }
 .edge-top .space-body { padding-top: 2px; }
 .edge-bottom.owned .space-price { align-self: flex-end; padding-right: 2px; }
