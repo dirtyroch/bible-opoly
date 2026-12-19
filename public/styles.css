@@ -2263,3 +2263,12 @@ input[type="text"]:focus, input[type="number"]:focus, select:focus {
 @media (max-width: 380px) {
   .edge-left.mortgaged .mort-stamp span, .edge-right.mortgaged .mort-stamp span { font-size: 3.1px; }
 }
+
+/* v5: keep top bar buttons clear of the room code pill on 360px compact phones */
+@media (max-width: 390px) {
+  .topbar { padding: 6px 6px; gap: 4px; }
+  .topbar-left, .topbar-right { gap: 4px; }
+  .topbar-title { font-size: 0.78rem; letter-spacing: 0.02em; }
+  .topbar .pill { padding: 0 7px; font-size: 0.72rem; }
+  .topbar .btn-sm, #btn-music-toggle, #btn-sound-toggle, #btn-game-rules { min-width: 36px; padding: 0 6px; font-size: 0.74rem; }
+}
