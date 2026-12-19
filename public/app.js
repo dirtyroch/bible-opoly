@@ -112,7 +112,7 @@
     const u = 'pc' + (++pieceUid);
     const c = /^#[0-9a-f]{6}$/i.test(color || '') ? color : '#8a6a3e';
     const fig = FIGURINE[id] || FIGURINE.dove;
-    return `<svg class="piece-svg" viewBox="0 0 36 46" aria-hidden="true">
+    return `<svg class="piece-svg" viewBox="3 7.6 30 38.4" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <defs>
         <linearGradient id="${u}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset=".28" stop-color="#f3dc9c"/><stop offset=".55" stop-color="#c9a04e"/><stop offset=".8" stop-color="#f0d58a"/><stop offset="1" stop-color="#8a6520"/></linearGradient>
         <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c, 0.35)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -0.45)}"/></linearGradient>
@@ -230,8 +230,25 @@
     document.addEventListener('visibilitychange', () => {
       if (!bgm || !bgmUnlocked || musicMuted) return;
       if (document.hidden) bgm.pause();
-      else startMusic();
+      else resumeMusic();
     });
+    // Mobile browsers may pause/suspend audio when switching apps without firing a clean resume.
+    window.addEventListener('pageshow', () => resumeMusic());
+    window.addEventListener('focus', () => resumeMusic());
+    // If the browser refuses to resume without a fresh gesture, the next tap/key brings the harp back.
+    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((ev) => document.addEventListener(ev, () => {
+      if (bgm && bgmUnlocked && !musicMuted && (bgm.paused || bgm.ended) && !document.hidden) resumeMusic();
+    }, true));
+  }
+
+  function resumeMusic() {
+    if (!bgmUnlocked || musicMuted || document.hidden) return;
+    const a = getBgm();
+    if (a.paused || a.ended) {
+      a.play().then(() => { if (!musicMuted && a.volume < MUSIC_VOLUME) fadeBgm(MUSIC_VOLUME, 800); }).catch(() => {});
+    } else if (!bgmFade && a.volume < MUSIC_VOLUME) {
+      fadeBgm(MUSIC_VOLUME, 800);
+    }
   }
 
   function updateMusicBtn() {
@@ -1481,7 +1498,7 @@
       )
       .join('');
     $('lobby-chat-messages').innerHTML = html || '<p class="muted small">No messages yet.</p>';
-    $('game-chat-messages').innerHTML = html || '<p class="muted small">Chat is open &amp; unfiltered (links/phones/emails masked).</p>';
+    $('game-chat-messages').innerHTML = html || '<p class="muted small">No messages yet.</p>';
     scrollChatToBottom();
   }
 
