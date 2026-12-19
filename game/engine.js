@@ -1100,13 +1100,13 @@ class BibleOpolyGame {
       prop.houses = 5;
       this.bankHotels -= 1;
       this.bankHouses += 4;
-      this._addLog(`${player.name} built a Temple (Hotel) on ${space.name} for $${space.houseCost}.`, 'build');
+      this._addLog(`${player.name} built a Temple (Hotel) on ${space.name} for $${space.houseCost}!`, 'build');
       this._emitSound('build_temple');
     } else {
       prop.houses += 1;
       this.bankHouses -= 1;
       this._addLog(
-        `${player.name} built Chapel #${prop.houses} on ${space.name} for $${space.houseCost}.`,
+        `${player.name} built Chapel #${prop.houses} on ${space.name} (${prop.houses} house${prop.houses === 1 ? '' : 's'}) for $${space.houseCost}.`,
         'build'
       );
       this._emitSound('build_chapel');
@@ -1151,7 +1151,7 @@ class BibleOpolyGame {
         this.bankHouses -= 4;
         player.cash += refundPerLevel;
         this._addLog(
-          `${player.name} sold a Temple on ${space.name} for $${refundPerLevel}.`,
+          `${player.name} sold a Temple on ${space.name} (now 4 houses) for $${refundPerLevel}.`,
           'build'
         );
       } else {
@@ -1189,7 +1189,7 @@ class BibleOpolyGame {
       this.bankHouses += 1;
       player.cash += refundPerLevel;
       this._addLog(
-        `${player.name} sold a Chapel on ${space.name} for $${refundPerLevel}.`,
+        `${player.name} sold a Chapel on ${space.name} (now ${prop.houses} house${prop.houses === 1 ? '' : 's'}) for $${refundPerLevel}.`,
         'build'
       );
     }

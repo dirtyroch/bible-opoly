@@ -391,3 +391,32 @@ test('Chat sanitizer masks phones, emails, and URLs without word filtering', () 
     'Call [phone hidden] or [email hidden] or [link hidden] damn nice roll!'
   );
 });
+
+test('Build and sell logs announce the exact Chapel count and Temples', () => {
+  const g = new BibleOpolyGame('TEST1', {});
+  g.addPlayer({ id: 'p1', name: 'Mike' });
+  g.addPlayer({ id: 'p2', name: 'Leah' });
+  g.startGame('p1');
+  g.getPlayer('p1').cash = 5000;
+  g.properties[1].ownerId = 'p1';
+  g.properties[3].ownerId = 'p1';
+  const last = () => g.log[g.log.length - 1].text;
+  assert.equal(g.buildHouse('p1', 1).ok, true);
+  assert.match(last(), /Mike built Chapel #1 on Egypt \(1 house\)/);
+  assert.equal(g.buildHouse('p1', 3).ok, true);
+  assert.equal(g.buildHouse('p1', 1).ok, true);
+  assert.match(last(), /Mike built Chapel #2 on Egypt \(2 houses\)/);
+  for (let i = 0; i < 2; i++) {
+    assert.equal(g.buildHouse('p1', 3).ok, true);
+    assert.equal(g.buildHouse('p1', 1).ok, true);
+  }
+  assert.match(last(), /Mike built Chapel #4 on Egypt \(4 houses\)/);
+  assert.equal(g.buildHouse('p1', 3).ok, true);
+  assert.equal(g.buildHouse('p1', 1).ok, true);
+  assert.match(last(), /Mike built a Temple \(Hotel\) on Egypt/);
+  assert.equal(g.sellHouse('p1', 1).ok, true);
+  assert.match(last(), /Mike sold a Temple on Egypt \(now 4 houses\)/);
+  assert.equal(g.sellHouse('p1', 3).ok, true);
+  assert.equal(g.sellHouse('p1', 1).ok, true);
+  assert.match(last(), /Mike sold a Chapel on Egypt \(now 3 houses\)/);
+});

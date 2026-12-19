@@ -86,6 +86,53 @@
     lion: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="2.2 1.6"/><circle cx="12" cy="12.5" r="5.2" fill="#fff"/><circle cx="10.3" cy="11.8" r=".9" fill="#333"/><circle cx="13.7" cy="11.8" r=".9" fill="#333"/></svg>',
   };
 
+  // ---- 3D sculpted tabletop pieces (inline SVG figurines on a beveled pedestal) ----
+  let pieceUid = 0;
+  const FIGURINE = {
+    dove: '<path d="M9 27c4 1.5 8.5-1 10.5-4.5 1.2-2.4 3.6-3.6 5.6-3l3.4 1.3-3 1.3c-.4 3.6-3.6 6.4-7.7 6.4-3.2 0-6-1.3-8.8-1.5z"/><path d="M17 20.5c-2-3.8-.8-7 2.2-8.8-.5 3.8.5 5.6 2.6 6.9z"/><circle cx="23.6" cy="20.6" r=".8" fill="#3a2a18" stroke="none"/>',
+    crown: '<path d="M8.5 27.5l-1.3-12 6.3 4.3L18 11l4.5 8.8 6.3-4.3-1.3 12z"/><rect x="8" y="27.8" width="20" height="3" rx="1.2"/><circle cx="7.2" cy="14.8" r="1.5"/><circle cx="18" cy="10.2" r="1.7"/><circle cx="28.8" cy="14.8" r="1.5"/>',
+    ark: '<path d="M6 22.5h24l-3.6 7.5H9.6z"/><path d="M11.5 15.5h13V22h-13z"/><path d="M9.5 15.8L18 9.5l8.5 6.3z"/><path d="M5 31.5c2.6 1.6 4.6-.8 7.2 0s4.6 1.6 7.2 0 4.6-.8 7.2 0 4 0 4.4 0" fill="none" stroke="#2f7f8a" stroke-width="1.6"/>',
+    harp: '<path d="M10 31V12.5C10 9.4 14 8 18 9.2c5 1.4 8.6 6.2 8.6 11.3V31" fill="none" stroke-width="3" stroke-linecap="round"/><path d="M9 31.2h19" fill="none" stroke-width="3" stroke-linecap="round"/><path d="M14 12.6V29M18.3 14.6V29M22.6 18.6V29" fill="none" stroke-width="1"/>',
+    staff: '<path d="M20.5 31V15.5c0-4.2-2-6.8-5.4-6.8s-5.2 2.6-4.6 5.8" fill="none" stroke-width="3.2" stroke-linecap="round"/>',
+    fish: '<path d="M6.5 21.5c3.8-6 11-7.8 15.8-3.6l4.7-3.6v14.4l-4.7-3.6c-4.8 4.2-12 2.4-15.8-3.6z"/><circle cx="12" cy="20.3" r="1.1" fill="#3a2a18" stroke="none"/><path d="M16 18.2c1.6 2 1.6 4.6 0 6.6" fill="none" stroke-width="1"/>',
+    olive: '<path d="M8 31C12.5 24 17.5 17.5 27.5 11" fill="none" stroke-width="2.2" stroke-linecap="round"/><g><ellipse cx="12.5" cy="22.5" rx="3.6" ry="1.8" transform="rotate(-55 12.5 22.5)"/><ellipse cx="16.3" cy="25" rx="3.6" ry="1.8" transform="rotate(30 16.3 25)"/><ellipse cx="17.3" cy="17.5" rx="3.6" ry="1.8" transform="rotate(-55 17.3 17.5)"/><ellipse cx="21" cy="20" rx="3.6" ry="1.8" transform="rotate(30 21 20)"/><ellipse cx="23" cy="13" rx="3.6" ry="1.8" transform="rotate(-40 23 13)"/></g>',
+    scroll: '<rect x="11" y="11" width="14" height="19" rx="1.2"/><rect x="8.5" y="9" width="19" height="3.6" rx="1.8"/><rect x="8.5" y="28.4" width="19" height="3.6" rx="1.8"/><path d="M14 17h8M14 20.5h8M14 24h5" fill="none" stroke="#6b4a1a" stroke-width="1.1"/>',
+    lamp: '<path d="M21 8.5c1.6 2.6 2.6 3.8 2 6" fill="none" stroke="#ffb62e" stroke-width="2" stroke-linecap="round"/><path d="M6.5 23.5c0-3.6 4.8-5.4 10.8-5.4s8.4 1.2 10.7 3c-1.8 3.6-6 5.4-11.4 5.4S6.5 25.9 6.5 23.5z"/><path d="M25.5 19.5l4.5-1.8" fill="none" stroke-width="2.2" stroke-linecap="round"/><path d="M10 29.5h13" fill="none" stroke-width="2.2" stroke-linecap="round"/>',
+    lion: '<circle cx="18" cy="20.5" r="10.2" fill="#c8862a"/><circle cx="18" cy="20.5" r="10.2" fill="none" stroke="#7a4a10" stroke-width="1.2" stroke-dasharray="2.4 1.8"/><circle cx="18" cy="21.3" r="6"/><circle cx="15.8" cy="20.3" r="1" fill="#3a2a18" stroke="none"/><circle cx="20.2" cy="20.3" r="1" fill="#3a2a18" stroke="none"/><path d="M18 22.4l-1.2 1.2h2.4z" fill="#3a2a18" stroke="none"/><path d="M16.4 24.8c1 .9 2.2.9 3.2 0" fill="none" stroke="#3a2a18" stroke-width=".8"/>',
+  };
+
+  function shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const f = (c) => Math.max(0, Math.min(255, Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt)));
+    return '#' + [f(r), f(g), f(b)].map((c) => c.toString(16).padStart(2, '0')).join('');
+  }
+
+  function pieceSvg(id, color) {
+    const u = 'pc' + (++pieceUid);
+    const c = /^#[0-9a-f]{6}$/i.test(color || '') ? color : '#8a6a3e';
+    const fig = FIGURINE[id] || FIGURINE.dove;
+    return `<svg class="piece-svg" viewBox="0 0 36 46" aria-hidden="true">
+      <defs>
+        <linearGradient id="${u}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset=".28" stop-color="#f3dc9c"/><stop offset=".55" stop-color="#c9a04e"/><stop offset=".8" stop-color="#f0d58a"/><stop offset="1" stop-color="#8a6520"/></linearGradient>
+        <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c, 0.35)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -0.45)}"/></linearGradient>
+        <radialGradient id="${u}t" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${shade(c, 0.55)}"/><stop offset=".6" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -0.3)}"/></radialGradient>
+      </defs>
+      <ellipse cx="18" cy="43.2" rx="14" ry="2.6" fill="rgba(30,15,0,.38)"/>
+      <path d="M4.5 36.2v4.2c0 2.3 6 4.1 13.5 4.1s13.5-1.8 13.5-4.1v-4.2z" fill="url(#${u}b)" stroke="${shade(c, -0.55)}" stroke-width=".8"/>
+      <ellipse cx="18" cy="36.2" rx="13.5" ry="4.1" fill="url(#${u}t)" stroke="#f6e7bd" stroke-width="1.1"/>
+      <ellipse cx="18" cy="36" rx="9.6" ry="2.6" fill="none" stroke="rgba(255,248,220,.55)" stroke-width=".7"/>
+      <path d="M8 39.2c2.6 1.4 6.2 2.1 10 2.1" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".9" stroke-linecap="round"/>
+      <g fill="url(#${u}m)" stroke="#6e4e14" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 1px 1px rgba(40,20,0,.45))">${fig}</g>
+      <ellipse cx="13.5" cy="15" rx="2.2" ry="1.1" fill="#fff" opacity=".55" transform="rotate(-30 13.5 15)"/>
+    </svg>`;
+  }
+
+  function pieceHtml(tokenId, cls = '') {
+    const t = tokenInfo(tokenId);
+    return `<span class="piece ${cls}" title="${esc(t.name)}">${pieceSvg(t.id, t.color)}</span>`;
+  }
+
   function tokenSvg(id) {
     return TOKEN_SVG[id] || TOKEN_SVG.dove;
   }
@@ -290,7 +337,7 @@
       .map(
         (t) => `
       <button type="button" class="token-chip ${selectedToken === t.id ? 'selected' : ''}" data-token="${t.id}">
-        <span class="t-emoji" style="background:${t.color}">${tokenSvg(t.id)}</span>
+        <span class="t-emoji piece-slot">${pieceSvg(t.id, t.color)}</span>
         <span class="t-name">${esc(t.name)}</span>
       </button>`
       )
@@ -478,7 +525,9 @@
   });
 
   function onStateUpdate(nextState) {
+    trackMovement(nextState);
     state = nextState;
+    if (state.phase !== 'lobby') setTimeout(() => checkBuildLogs(state), 0);
 
     if (state.lastSound && state.lastSound.seq > lastSoundSeq) {
       lastSoundSeq = state.lastSound.seq;
@@ -491,6 +540,7 @@
     } else {
       showView('view-game');
       renderGame();
+      startQueuedMoves();
     }
   }
 
@@ -516,7 +566,7 @@
         return `
         <div class="lobby-player-item">
           <div class="lobby-player-left">
-            <span class="token-avatar" style="background:${t.color}">${tokenSvg(t.id)}</span>
+            <span class="token-avatar piece-slot">${pieceSvg(t.id, t.color)}</span>
             <div>
               <strong>${esc(p.name)}</strong> ${p.id === myPlayerId ? '<span class="mini-tag">You</span>' : ''}
               ${p.id === state.hostId ? '<span class="mini-tag">Host</span>' : ''}
@@ -539,7 +589,7 @@
       .map(
         (t) => `
       <button type="button" class="token-chip ${me && me.token === t.id ? 'selected' : ''}" data-ltoken="${t.id}" ${taken.has(t.id) ? 'disabled' : ''}>
-        <span class="t-emoji" style="background:${t.color}">${tokenSvg(t.id)}</span>
+        <span class="t-emoji piece-slot">${pieceSvg(t.id, t.color)}</span>
         <span class="t-name">${esc(t.name)}</span>
       </button>`
       )
@@ -744,6 +794,238 @@
     });
   }
 
+  // ---- Tile-by-tile piece movement ----
+  const STEP_MS = 155;
+  let displayPos = {};      // playerId -> space index currently shown on the board
+  const movingIds = new Set();
+  const moveQueues = {};    // playerId -> queued target positions
+  const flyers = {};        // playerId -> overlay element
+  let moveRoomKey = null;
+  let lastBuildLogId = 0;
+  let buildToastTimer = null;
+
+  function planMove(player, from, to) {
+    if (from === to) return { type: 'none', path: [] };
+    if (player.inJail && to === 10) return { type: 'jail', path: [to] };
+    const fwd = (to - from + 40) % 40;
+    const back = (from - to + 40) % 40;
+    const path = [];
+    if (back < fwd && back <= 3) {
+      for (let i = 1; i <= back; i++) path.push((from - i + 40) % 40);
+      return { type: 'back', path };
+    }
+    for (let i = 1; i <= fwd; i++) path.push((from + i) % 40);
+    return { type: 'fwd', path };
+  }
+
+  function trackMovement(next) {
+    const key = next.roomCode + ':' + (next.turnNumber === undefined ? '' : '');
+    if (next.phase === 'lobby' || moveRoomKey !== next.roomCode || !Object.keys(displayPos).length) {
+      moveRoomKey = next.roomCode;
+      displayPos = {};
+      movingIds.clear();
+      for (const k of Object.keys(moveQueues)) delete moveQueues[k];
+      for (const p of next.players) displayPos[p.id] = p.position;
+      const last = next.log[next.log.length - 1];
+      lastBuildLogId = last ? last.id : 0;
+      return;
+    }
+    for (const p of next.players) {
+      if (displayPos[p.id] === undefined || p.bankrupt) {
+        displayPos[p.id] = p.position;
+        continue;
+      }
+      const q = moveQueues[p.id] || (moveQueues[p.id] = []);
+      const lastTarget = q.length ? q[q.length - 1].to : displayPos[p.id];
+      if (p.position !== lastTarget) q.push({ to: p.position, jail: p.inJail });
+    }
+  }
+
+  function tileAnchor(index) {
+    const board = $('board');
+    const tile = board && board.querySelector(`[data-space="${index}"]`);
+    if (!tile) return null;
+    const br = board.getBoundingClientRect();
+    const toks = tile.querySelector('.space-tokens');
+    const r = (toks || tile).getBoundingClientRect();
+    return {
+      x: r.left - br.left - board.clientLeft + r.width / 2,
+      y: r.top - br.top - board.clientTop + r.height / 2,
+      size: toks ? null : Math.min(tile.clientWidth, tile.clientHeight),
+    };
+  }
+
+  function placeFlyer(el, pt) {
+    el.style.left = pt.x + 'px';
+    el.style.top = pt.y + 'px';
+  }
+
+  function makeFlyer(player, from) {
+    const board = $('board');
+    const t = tokenInfo(player.token);
+    const el = document.createElement('div');
+    el.className = 'piece-flyer';
+    el.innerHTML = `<span class="board-token piece-token active-turn" style="--pc:${t.color}">${pieceSvg(t.id, t.color)}</span>`;
+    const ref = board.querySelector('.board-token.piece-token');
+    const w = ref ? ref.getBoundingClientRect().width : 20;
+    el.style.width = w * 1.25 + 'px';
+    el.style.height = w * 1.6 + 'px';
+    board.appendChild(el);
+    const pt = tileAnchor(from);
+    if (pt) placeFlyer(el, pt);
+    flyers[player.id] = el;
+    return el;
+  }
+
+  function hopTo(el, fromIdx, toIdx, dur, arc) {
+    return new Promise((resolve) => {
+      const a = tileAnchor(fromIdx);
+      const b = tileAnchor(toIdx);
+      if (!a || !b || !el.isConnected) return resolve();
+      const lift = Math.max(8, (el.offsetHeight || 24) * (arc || 0.55));
+      const frames = [];
+      const N = 8;
+      for (let i = 0; i <= N; i++) {
+        const k = i / N;
+        const x = a.x + (b.x - a.x) * k;
+        const y = a.y + (b.y - a.y) * k - Math.sin(Math.PI * k) * lift;
+        const sc = 1 + Math.sin(Math.PI * k) * 0.18;
+        frames.push({ transform: `translate(-50%, -88%) translate(${x - a.x}px, ${y - a.y}px) scale(${sc})` });
+      }
+      placeFlyer(el, a);
+      const anim = el.animate(frames, { duration: dur, easing: 'linear' });
+      anim.onfinish = () => {
+        placeFlyer(el, b);
+        el.style.transform = 'translate(-50%, -88%)';
+        resolve();
+      };
+      anim.oncancel = () => resolve();
+    });
+  }
+
+  function slideTo(el, fromIdx, toIdx, dur) {
+    return new Promise((resolve) => {
+      const a = tileAnchor(fromIdx);
+      const b = tileAnchor(toIdx);
+      if (!a || !b) return resolve();
+      const lift = Math.max(18, (el.offsetHeight || 24) * 1.2);
+      placeFlyer(el, a);
+      const anim = el.animate(
+        [
+          { transform: 'translate(-50%, -88%)', offset: 0 },
+          { transform: `translate(-50%, -88%) translate(${(b.x - a.x) * 0.5}px, ${(b.y - a.y) * 0.5 - lift}px) scale(1.3) rotate(-8deg)`, offset: 0.5 },
+          { transform: `translate(-50%, -88%) translate(${b.x - a.x}px, ${b.y - a.y}px)`, offset: 1 },
+        ],
+        { duration: dur, easing: 'ease-in-out' }
+      );
+      anim.onfinish = () => {
+        placeFlyer(el, b);
+        el.style.transform = 'translate(-50%, -88%)';
+        resolve();
+      };
+      anim.oncancel = () => resolve();
+    });
+  }
+
+  async function runQueue(playerId) {
+    if (movingIds.has(playerId)) return;
+    const q = moveQueues[playerId];
+    if (!q || !q.length) return;
+    movingIds.add(playerId);
+    renderBoard();
+    try {
+      while (q.length) {
+        const step = q.shift();
+        const player = getPlayer(playerId);
+        const from = displayPos[playerId];
+        if (!player || from === undefined) break;
+        const plan = planMove({ inJail: step.jail }, from, step.to);
+        if (plan.type === 'none') continue;
+        const el = makeFlyer(player, from);
+        if (plan.type === 'jail') {
+          playHopSound();
+          await slideTo(el, from, step.to, 650);
+          displayPos[playerId] = step.to;
+        } else {
+          let cur = from;
+          const dur = plan.path.length > 12 ? 110 : STEP_MS;
+          for (const nxt of plan.path) {
+            playHopSound();
+            await hopTo(el, cur, nxt, dur, plan.path.length > 12 ? 0.4 : 0.55);
+            cur = nxt;
+            displayPos[playerId] = nxt;
+          }
+        }
+        el.remove();
+        delete flyers[playerId];
+        // show landing bounce on the real piece
+        renderBoard();
+        const landed = $('board').querySelector(`[data-piece-player="${CSS.escape(playerId)}"]`);
+        if (landed) landed.classList.add('just-landed');
+      }
+    } finally {
+      movingIds.delete(playerId);
+      const f = flyers[playerId];
+      if (f) f.remove();
+      delete flyers[playerId];
+      renderBoard();
+    }
+  }
+
+  function startQueuedMoves() {
+    for (const id of Object.keys(moveQueues)) {
+      if (moveQueues[id].length && !movingIds.has(id)) runQueue(id);
+    }
+  }
+
+  function playHopSound() {
+    if (soundMuted) return;
+    try {
+      const a = new Audio('/sounds/hop.mp3');
+      a.volume = 0.32;
+      a.play().catch(() => {});
+    } catch (_) {}
+  }
+
+  // Re-anchor flying pieces if the board is resized mid-hop
+  window.addEventListener('resize', () => {
+    for (const id of Object.keys(flyers)) {
+      const pt = tileAnchor(displayPos[id]);
+      if (pt) placeFlyer(flyers[id], pt);
+    }
+  });
+
+  function showBuildToast(text) {
+    const board = $('board');
+    if (!board) return;
+    let el = board.querySelector('.build-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'build-toast';
+      board.appendChild(el);
+    }
+    el.innerHTML = `<span class="mini-ico">${/Temple/.test(text) ? SVG.temple : SVG.chapel}</span><span>${esc(text)}</span>`;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+    clearTimeout(buildToastTimer);
+    buildToastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  function checkBuildLogs(next) {
+    const fresh = next.log.filter((l) => l.id > lastBuildLogId && l.type === 'build');
+    const last = next.log[next.log.length - 1];
+    if (last) lastBuildLogId = Math.max(lastBuildLogId, last.id);
+    if (fresh.length) showBuildToast(fresh[fresh.length - 1].text);
+  }
+
+  function ownerInitials(owner) {
+    const n = String(owner.name || '?').replace(/\s*\(.*?\)\s*/g, ' ').trim();
+    const parts = n.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2 && !/bot/i.test(parts[1])) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return n.slice(0, 2).replace(/^./, (c) => c.toUpperCase());
+  }
+
   function renderBoard() {
     const boardEl = $('board');
     const current = getPlayer(state.currentPlayerId);
@@ -752,8 +1034,9 @@
     const byPos = {};
     for (const p of state.players) {
       if (p.bankrupt) continue;
-      if (!byPos[p.position]) byPos[p.position] = [];
-      byPos[p.position].push(p);
+      const at = displayPos[p.id] !== undefined ? displayPos[p.id] : p.position;
+      if (!byPos[at]) byPos[at] = [];
+      byPos[at].push(p);
     }
 
     let html = '';
@@ -770,7 +1053,7 @@
         ? `<div class="space-tokens">${playersHere
             .map((p) => {
               const t = tokenInfo(p.token);
-              return `<span class="board-token ${p.id === state.currentPlayerId ? 'active-turn' : ''}" style="background:${t.color}" title="${esc(p.name)}${p.inJail ? " (In Lion's Den)" : ''}">${tokenSvg(t.id)}</span>`;
+              return `<span class="board-token piece-token ${p.id === state.currentPlayerId ? 'active-turn' : ''} ${movingIds.has(p.id) ? 'is-moving' : ''}" data-piece-player="${esc(p.id)}" style="--pc:${t.color}" title="${esc(p.name)}${p.inJail ? " (In Lion's Den)" : ''}">${pieceSvg(t.id, t.color)}</span>`;
             })
             .join('')}</div>`
         : '';
@@ -798,9 +1081,10 @@
       if (space.type === 'property') {
         let bld = '';
         if (prop && prop.houses === 5) {
-          bld = '<span class="temple-pip" title="Temple (Hotel)">' + SVG.temple + '</span>';
+          bld = '<span class="temple-pip" title="Temple (Hotel)">' + SVG.temple + '</span><span class="bld-count temple" title="Temple (Hotel)">&#9733;T</span>';
         } else if (prop && prop.houses > 0) {
-          bld = '<span class="chapel-pip" title="Chapel">' + SVG.chapel + '</span>'.repeat(prop.houses);
+          bld = '<span class="chapel-pips">' + '<span class="chapel-pip" title="Chapel">' + SVG.chapel + '</span>'.repeat(prop.houses) + '</span>' +
+            `<span class="bld-count" title="${prop.houses} Chapel${prop.houses > 1 ? 's' : ''}">${prop.houses}H</span>`;
         }
         bandHtml = `<div class="color-band" style="background:${space.color}">${bld}</div>`;
       }
@@ -809,15 +1093,15 @@
       const priceStr = space.price ? `$${space.price}` : space.amount ? `Pay $${space.amount}` : '';
 
       html += `
-        <div class="space ${pos.edge} ${prop && prop.mortgaged ? 'mortgaged' : ''} ${isCurrentLanding ? 'highlight-space' : ''}" style="grid-row:${pos.row};grid-column:${pos.col}" data-space="${space.index}">
+        <div class="space ${pos.edge} ${prop && prop.mortgaged ? 'mortgaged' : ''} ${ownerTok ? 'owned' : ''} ${isCurrentLanding ? 'highlight-space' : ''}" style="grid-row:${pos.row};grid-column:${pos.col}${ownerTok ? `;--oc:${ownerTok.color}` : ''}" data-space="${space.index}">
           ${bandHtml}
           <div class="space-body">
             <div class="space-name${space.shortName.length >= 9 && !space.shortName.includes(' ') ? ' tight' : ''}">${esc(space.shortName)}</div>
             ${icon ? `<div class="space-icon">${icon}</div>` : ''}
             ${priceStr ? `<div class="space-price">${priceStr}</div>` : ''}
           </div>
-          ${ownerTok ? `<span class="owner-dot" style="background:${ownerTok.color}" title="Owned by ${esc(owner.name)}"></span>` : ''}
-          ${prop && prop.mortgaged ? '<span class="mort-tag">M</span>' : ''}
+          ${ownerTok ? `<span class="owner-banner" style="--oc:${ownerTok.color}" title="Owned by ${esc(owner.name)}"><span class="owner-banner-ico">${tokenSvg(owner.token)}</span><span class="owner-banner-name">${esc(ownerInitials(owner))}</span></span>` : ''}
+          ${prop && prop.mortgaged ? '<span class="mort-stamp" aria-label="Mortgaged"><span>MORTGAGED</span></span>' : ''}
           ${tokensHtml}
         </div>`;
     }
@@ -828,8 +1112,8 @@
     const latestLog = state.log.length ? state.log[state.log.length - 1].text : 'Roll the dice to begin!';
     const turnText = current
       ? current.id === myPlayerId
-        ? `<span class="turn-tok" style="background:${tokenInfo(current.token).color}">${tokenSvg(current.token)}</span> Your Turn · ${esc(current.name)}`
-        : `<span class="turn-tok" style="background:${tokenInfo(current.token).color}">${tokenSvg(current.token)}</span> ${esc(current.name)}'s Turn`
+        ? `<span class="turn-tok piece-slot">${pieceSvg(current.token, tokenInfo(current.token).color)}</span> Your Turn · ${esc(current.name)}`
+        : `<span class="turn-tok piece-slot">${pieceSvg(current.token, tokenInfo(current.token).color)}</span> ${esc(current.name)}'s Turn`
       : '';
 
     const cardBanner = state.lastCard
@@ -904,7 +1188,7 @@
         return `
         <div class="player-card ${isCurrent ? 'current' : ''} ${p.bankrupt ? 'bankrupt' : ''}">
           <div class="player-card-left">
-            <span class="token-avatar" style="background:${t.color}">${tokenSvg(t.id)}</span>
+            <span class="token-avatar piece-slot">${pieceSvg(t.id, t.color)}</span>
             <div class="player-meta">
               <div class="player-name">${esc(p.name)} ${p.id === myPlayerId ? '(You)' : ''}</div>
               <div class="player-loc"><span class="mini-ico pin">${SVG.pin}</span>${esc(loc)}</div>

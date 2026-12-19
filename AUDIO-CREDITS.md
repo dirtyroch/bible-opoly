@@ -20,3 +20,5 @@ All sound effects are real CC0 / public-domain recorded-style audio clips reused
   - License: Creative Commons Attribution 3.0 Unported (CC BY 3.0) — https://creativecommons.org/licenses/by/3.0/
   - Source: https://commons.wikimedia.org/wiki/File:Gr%C3%A1dh_gan_fhios_-_Love_in_Secret._Old_Irish_harp_tune_played_by_Simon_Chadwick_2021.webm
   - Changes: converted to MP3, loudness-normalized to about -20 LUFS, 2s fade-in and 3s fade-out added for smoother looping.
+
+- `sounds/hop.mp3` — wooden game-piece hop sound played on each step while a piece moves (same CC0 UI click recording as tap.mp3).

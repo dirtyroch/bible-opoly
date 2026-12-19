@@ -85,6 +85,33 @@ function createAppServer() {
     scheduleBotStep(code);
   }
 
+  // Human-friendly bot pacing: bots pause like people, and wait for the
+  // clients' tile-by-tile hop animation before acting after a move.
+  function botStepDelay(room) {
+    const g = room.game;
+    const prev = room.botSeenPos || {};
+    let moved = 0;
+    let jailed = false;
+    for (const p of g.players) {
+      if (prev[p.id] !== undefined && prev[p.id] !== p.position) {
+        const fwd = (p.position - prev[p.id] + 40) % 40;
+        const back = (prev[p.id] - p.position + 40) % 40;
+        const steps = back < fwd && back <= 3 ? back : fwd;
+        if (steps > moved) moved = steps;
+        if (p.inJail && p.position === 10) jailed = true;
+      }
+    }
+    room.botSeenPos = Object.fromEntries(g.players.map((p) => [p.id, p.position]));
+    const between = (a, b) => Math.round(a + Math.random() * (b - a));
+    if (moved > 0) {
+      if (jailed) return 1900;
+      return Math.max(1500, moved * 180 + 700);
+    }
+    const cur = g.getCurrentPlayer();
+    if (cur && cur.isBot && g.phase === 'await_roll') return between(1200, 1500);
+    return between(1100, 1400);
+  }
+
   function scheduleBotStep(code) {
     const room = rooms.get(code);
     if (!room) return;
@@ -119,7 +146,7 @@ function createAppServer() {
       if (acted) {
         broadcastRoom(code);
       }
-    }, 680);
+    }, botStepDelay(room));
   }
 
   // Cleanup idle rooms every 10 minutes

@@ -1949,3 +1949,229 @@ input[type="text"]:focus, input[type="number"]:focus, select:focus {
 @media (max-width: 600px) {
   #btn-sound-toggle, #btn-music-toggle { padding: 5px 7px; }
 }
+
+/* ================= v3 polish ================= */
+
+/* ---- 3D sculpted tabletop pieces ---- */
+.piece-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.piece-slot { background: transparent !important; border: none !important; box-shadow: none !important; border-radius: 0 !important; display: inline-flex; align-items: flex-end; justify-content: center; }
+.token-chip .t-emoji.piece-slot { width: 40px; height: 50px; }
+.token-grid.compact .t-emoji.piece-slot { width: 32px; height: 40px; }
+.token-avatar.piece-slot { width: 36px; height: 46px; }
+.turn-tok.piece-slot { width: 22px; height: 28px; vertical-align: middle; }
+
+.board-token.piece-token {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  width: clamp(17px, 2.3vw, 27px);
+  height: clamp(22px, 2.95vw, 34px);
+  box-shadow: none !important;
+  position: relative;
+  transition: transform 0.2s ease;
+}
+.board-token.piece-token.active-turn { transform: scale(1.14); filter: drop-shadow(0 0 3px #f0c96a) drop-shadow(0 0 6px rgba(240, 201, 106, 0.75)); }
+.board-token.piece-token.is-moving { visibility: hidden; }
+.board-token.piece-token.just-landed { animation: piece-land 0.28s ease-out; }
+@keyframes piece-land {
+  0% { transform: translateY(-18%) scale(1.18, 0.9); }
+  55% { transform: translateY(0) scale(0.94, 1.06); }
+  100% { transform: none; }
+}
+.space.corner .board-token.piece-token { width: clamp(12px, 1.6vw, 19px); height: clamp(15px, 2.05vw, 24px); }
+
+.piece-flyer {
+  position: absolute;
+  z-index: 40;
+  pointer-events: none;
+  transform: translate(-50%, -88%);
+  filter: drop-shadow(0 4px 3px rgba(20, 10, 0, 0.45));
+  will-change: transform;
+}
+.piece-flyer .board-token.piece-token { width: 100%; height: 100%; }
+
+/* ---- Centered corner wording ---- */
+.space.corner,
+.corner-0, .corner-10, .corner-20, .corner-30 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px 3px 16px;
+}
+.space.corner .corner-title, .space.corner .corner-sub { text-align: center; width: 100%; }
+.space.corner .space-tokens {
+  top: auto !important;
+  bottom: 3px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 1px;
+  max-width: 96%;
+}
+
+/* ---- Ownership: colored border + owner banner ---- */
+.space.owned { box-shadow: inset 0 0 0 2.5px var(--oc), inset 0 2px 2px rgba(255,255,255,0.5), inset 0 -3px 5px rgba(110, 80, 40, 0.25); }
+.space.owned.highlight-space { box-shadow: inset 0 0 0 2.5px var(--oc), inset 0 0 0 4.5px var(--terracotta); }
+.owner-banner {
+  position: absolute;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0 3px 0 1px;
+  height: clamp(9px, 1.25vw, 14px);
+  border-radius: 7px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--oc) 82%, white), var(--oc));
+  border: 1px solid #fff8ea;
+  box-shadow: 0 1px 2px rgba(0,0,0,.45);
+  color: #fff;
+  font-weight: 900;
+  font-size: clamp(6px, 0.72vw, 8.5px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 1px rgba(0,0,0,.55);
+  pointer-events: none;
+}
+.owner-banner-ico { display: inline-flex; width: clamp(6px, 0.9vw, 10px); height: clamp(6px, 0.9vw, 10px); }
+.owner-banner-ico svg { width: 100%; height: 100%; display: block; }
+.owner-dot { display: none; }
+/* Banner sits on the outer edge of each side, clear of names, prices and pieces */
+.edge-bottom .owner-banner { bottom: 1px; left: 50%; transform: translateX(-50%); }
+.edge-top .owner-banner { top: 1px; left: 50%; transform: translateX(-50%); }
+.edge-left .owner-banner { left: 1px; top: 50%; transform: translateY(-50%) rotate(-90deg); }
+.edge-right .owner-banner { right: 1px; top: 50%; transform: translateY(-50%) rotate(90deg); }
+.edge-bottom .space-body { padding-bottom: clamp(9px, 1.3vw, 15px); }
+.edge-top .space-body { padding-top: clamp(9px, 1.3vw, 15px); }
+
+/* ---- Mortgaged stamp ---- */
+.space.mortgaged { opacity: 1; }
+.space.mortgaged .space-body, .space.mortgaged .color-band { filter: grayscale(0.55) brightness(0.92); opacity: 0.72; }
+.mort-stamp {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.mort-stamp span {
+  transform: rotate(-24deg);
+  font-size: clamp(5.5px, 0.72vw, 9px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #8e1f14;
+  border: 1.5px solid #8e1f14;
+  border-radius: 3px;
+  padding: 0 3px;
+  background: rgba(255, 246, 228, 0.82);
+  box-shadow: 0 1px 2px rgba(0,0,0,.25);
+  white-space: nowrap;
+}
+.edge-left .mort-stamp span, .edge-right .mort-stamp span { transform: rotate(-90deg) ; }
+.edge-left .mort-stamp span { transform: rotate(-90deg); }
+
+/* ---- Building counts ---- */
+.color-band { position: relative; }
+.chapel-pips { display: inline-flex; align-items: center; justify-content: center; gap: 0; }
+.edge-left .chapel-pips, .edge-right .chapel-pips { flex-direction: column; }
+.bld-count {
+  position: absolute;
+  z-index: 3;
+  min-width: clamp(11px, 1.4vw, 17px);
+  height: clamp(9px, 1.15vw, 13px);
+  padding: 0 2px;
+  border-radius: 6px;
+  background: #1f4d2a;
+  color: #fffbe8;
+  border: 1px solid #f6e7bd;
+  font-size: clamp(6px, 0.72vw, 8.5px);
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 2px rgba(0,0,0,.5);
+}
+.bld-count.temple { background: #8e1f14; color: #ffe08a; }
+.edge-bottom .bld-count, .edge-top .bld-count { right: 1px; top: 50%; transform: translateY(-50%); }
+.edge-left .bld-count, .edge-right .bld-count { bottom: 1px; left: 50%; transform: translateX(-50%); }
+
+/* ---- Build toast ---- */
+.build-toast {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  transform: translate(-50%, -8px);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 62%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff6df, #f1ddb2);
+  border: 2px solid #b8843f;
+  box-shadow: 0 6px 16px rgba(30, 15, 0, 0.4);
+  color: #4a2e10;
+  font-weight: 800;
+  font-size: clamp(9px, 1.05vw, 13px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.build-toast .mini-ico, .build-toast svg { width: 18px; height: 16px; flex-shrink: 0; }
+.build-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 860px) {
+  .board-token.piece-token { width: 14px; height: 18px; }
+  .space.corner .board-token.piece-token { width: 9px; height: 12px; }
+  .space.corner, .corner-0, .corner-10, .corner-20, .corner-30 { padding: 2px 1px 11px; }
+  .owner-banner { height: 8px; font-size: 5.5px; padding: 0 2px; }
+  .owner-banner-ico { width: 6px; height: 6px; }
+  .edge-bottom .space-body { padding-bottom: 8px; }
+  .edge-top .space-body { padding-top: 8px; }
+  .bld-count { min-width: 9px; height: 8px; font-size: 5.5px; }
+  .chapel-pip { width: 7px; height: 7px; }
+  .token-avatar.piece-slot { width: 30px; height: 38px; }
+}
+@media (min-width: 861px) and (max-width: 1360px) {
+  .space.corner .board-token.piece-token { width: 14px; height: 18px; }
+}
+
+/* v3 fixes: keep owner banners and mortgage stamps off names and prices */
+.edge-left .owner-banner, .edge-right .owner-banner {
+  transform: none;
+  top: auto;
+  bottom: 2px;
+}
+.edge-left .owner-banner { left: 2px; right: auto; }
+.edge-right .owner-banner { right: 2px; left: auto; }
+.edge-bottom .owner-banner { left: 2px; transform: none; bottom: 1px; }
+.edge-top .owner-banner { left: 2px; transform: none; top: 1px; }
+.edge-bottom .space-body { padding-bottom: 2px; }
+.edge-top .space-body { padding-top: 2px; }
+.edge-bottom.owned .space-price { align-self: flex-end; padding-right: 2px; }
+.edge-top.owned .space-price { align-self: flex-end; padding-right: 2px; }
+.edge-left .mort-stamp span, .edge-right .mort-stamp span { transform: rotate(-18deg); font-size: clamp(5px, 0.62vw, 8px); }
+.space.mortgaged .space-body { position: relative; z-index: 8; }
+.mort-stamp { align-items: flex-end; padding-bottom: 12%; }
+.edge-left .mort-stamp, .edge-right .mort-stamp { align-items: flex-start; padding-bottom: 0; padding-top: 8%; }
+@media (max-width: 860px) {
+  .edge-bottom .owner-banner, .edge-top .owner-banner, .edge-left .owner-banner, .edge-right .owner-banner { padding: 0 1px; gap: 0; }
+  .owner-banner-ico { display: none; }
+  .edge-left .mort-stamp span, .edge-right .mort-stamp span { font-size: 4.6px; letter-spacing: 0; padding: 0 1px; }
+  .mort-stamp span { font-size: 4.8px; letter-spacing: 0.02em; padding: 0 1px; }
+}
+/* Mortgage stamp on side tiles: small horizontal band along the outer edge, clear of the name */
+.edge-left .mort-stamp, .edge-right .mort-stamp { align-items: flex-end; justify-content: flex-start; padding: 0 0 2px 0; }
+.edge-left .mort-stamp { padding-left: 1px; }
+.edge-right .mort-stamp { justify-content: flex-end; padding-right: 1px; }
+.edge-left .mort-stamp span, .edge-right .mort-stamp span { transform: none; font-size: clamp(4.5px, 0.55vw, 7px); letter-spacing: 0.02em; }
+.edge-left.mortgaged .owner-banner, .edge-right.mortgaged .owner-banner { bottom: auto; top: 2px; }
