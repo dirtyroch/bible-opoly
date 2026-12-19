@@ -265,7 +265,7 @@
   }
 
   function tokenInfo(tokenId) {
-    if (!META) return { id: 'dove', color: '#2E6FA3', name: 'Dove' };
+    if (!META) return { id: 'dove', color: '#0057FF', name: 'Dove' };
     return META.tokens.find((t) => t.id === tokenId) || META.tokens[0];
   }
 
@@ -1093,7 +1093,7 @@
       const priceStr = space.price ? `$${space.price}` : space.amount ? `Pay $${space.amount}` : '';
 
       html += `
-        <div class="space ${pos.edge} ${prop && prop.mortgaged ? 'mortgaged' : ''} ${ownerTok ? 'owned' : ''} ${isCurrentLanding ? 'highlight-space' : ''}" style="grid-row:${pos.row};grid-column:${pos.col}${ownerTok ? `;--oc:${ownerTok.color}` : ''}" data-space="${space.index}">
+        <div class="space ${pos.edge} type-${space.type} ${prop && prop.mortgaged ? 'mortgaged' : ''} ${ownerTok ? 'owned' : ''} ${isCurrentLanding ? 'highlight-space' : ''}" style="grid-row:${pos.row};grid-column:${pos.col}${ownerTok ? `;--oc:${ownerTok.color}` : ''}" data-space="${space.index}">
           ${bandHtml}
           <div class="space-body">
             <div class="space-name${space.shortName.length >= 9 && !space.shortName.includes(' ') ? ' tight' : ''}">${esc(space.shortName)}</div>

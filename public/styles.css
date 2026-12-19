@@ -2027,7 +2027,7 @@ input[type="text"]:focus, input[type="number"]:focus, select:focus {
   padding: 0 3px 0 1px;
   height: clamp(9px, 1.25vw, 14px);
   border-radius: 7px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--oc) 82%, white), var(--oc));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--oc) 92%, white), color-mix(in srgb, var(--oc) 88%, black));
   border: 1px solid #fff8ea;
   box-shadow: 0 1px 2px rgba(0,0,0,.45);
   color: #fff;
@@ -2176,3 +2176,17 @@ input[type="text"]:focus, input[type="number"]:focus, select:focus {
 .edge-right .mort-stamp { justify-content: flex-end; padding-right: 1px; }
 .edge-left .mort-stamp span, .edge-right .mort-stamp span { transform: none; font-size: clamp(4.5px, 0.55vw, 7px); letter-spacing: 0.02em; }
 .edge-left.mortgaged .owner-banner, .edge-right.mortgaged .owner-banner { bottom: auto; top: 2px; }
+
+/* v4: owner badges must not touch prices on smaller boards */
+@media (max-width: 1360px) {
+  .owner-banner { padding: 0 1px; letter-spacing: 0; gap: 1px; }
+  .owner-banner-ico { width: 7px; height: 7px; }
+  .edge-top .owner-banner { bottom: calc(25% + 1px); }
+  .edge-top.type-railroad .owner-banner, .edge-top.type-utility .owner-banner { bottom: 2px; }
+}
+@media (max-width: 860px) {
+  .owner-banner { height: 7px; font-size: 5px; padding: 0 1px; border-width: 0.5px; }
+  .owner-banner-ico { display: none; }
+  .space.owned .space-price { font-size: 5px; }
+  .edge-top .owner-banner { bottom: calc(25% + 1px); }
+}

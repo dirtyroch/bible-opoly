@@ -496,16 +496,16 @@ const UTILITIES = [12, 28];
 const PURCHASABLE_TYPES = new Set(['property', 'railroad', 'utility']);
 
 const TOKENS = [
-  { id: 'dove', name: 'Dove', emoji: '🕊️', color: '#2E6FA3' },
-  { id: 'crown', name: 'Crown', emoji: '👑', color: '#C68B19' },
-  { id: 'ark', name: 'Ark', emoji: '⛵', color: '#8B4A2B' },
-  { id: 'harp', name: 'Harp', emoji: '🎵', color: '#8C3B6E' },
-  { id: 'staff', name: 'Shepherd Staff', emoji: '🦯', color: '#3F7D4C' },
-  { id: 'fish', name: 'Fish', emoji: '🐟', color: '#1F8A8A' },
-  { id: 'olive', name: 'Olive Branch', emoji: '🌿', color: '#4E7D2B' },
-  { id: 'scroll', name: 'Scroll', emoji: '📜', color: '#A3472A' },
-  { id: 'lamp', name: 'Oil Lamp', emoji: '🪔', color: '#B85D19' },
-  { id: 'lion', name: 'Lion', emoji: '🦁', color: '#A82929' },
+  { id: 'dove', name: 'Dove', emoji: '🕊️', color: '#0057FF' },
+  { id: 'crown', name: 'Crown', emoji: '👑', color: '#E1007A' },
+  { id: 'ark', name: 'Ark', emoji: '⛵', color: '#00796B' },
+  { id: 'harp', name: 'Harp', emoji: '🎵', color: '#7B2CBF' },
+  { id: 'staff', name: 'Shepherd Staff', emoji: '🦯', color: '#1F2937' },
+  { id: 'fish', name: 'Fish', emoji: '🐟', color: '#4D7C0F' },
+  { id: 'olive', name: 'Olive Branch', emoji: '🌿', color: '#C2410C' },
+  { id: 'scroll', name: 'Scroll', emoji: '📜', color: '#9D174D' },
+  { id: 'lamp', name: 'Oil Lamp', emoji: '🪔', color: '#0369A1' },
+  { id: 'lion', name: 'Lion', emoji: '🦁', color: '#A16207' },
 ];
 
 const DEFAULT_HOUSE_RULES = {
