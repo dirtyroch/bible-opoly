@@ -195,6 +195,8 @@
       bgm = new Audio('/sounds/bgm-harp.mp3');
       bgm.loop = true;
       bgm.preload = 'auto';
+      bgm.setAttribute('playsinline', '');
+      bgm.setAttribute('webkit-playsinline', '');
       bgm.volume = 0;
     }
     return bgm;
@@ -231,12 +233,12 @@
   function unlockMusic() {
     if (bgmUnlocked) return;
     bgmUnlocked = true;
-    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((ev) => document.removeEventListener(ev, unlockMusic, true));
+    ['pointerdown', 'touchstart', 'touchend', 'pointerup', 'keydown', 'click'].forEach((ev) => document.removeEventListener(ev, unlockMusic, true));
     startMusic();
   }
 
   function setupMusic() {
-    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((ev) => document.addEventListener(ev, unlockMusic, true));
+    ['pointerdown', 'touchstart', 'touchend', 'pointerup', 'keydown', 'click'].forEach((ev) => document.addEventListener(ev, unlockMusic, true));
     document.addEventListener('visibilitychange', () => {
       if (!bgm || !bgmUnlocked || musicMuted) return;
       if (document.hidden) bgm.pause();
@@ -246,7 +248,7 @@
     window.addEventListener('pageshow', () => resumeMusic());
     window.addEventListener('focus', () => resumeMusic());
     // If the browser refuses to resume without a fresh gesture, the next tap/key brings the harp back.
-    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((ev) => document.addEventListener(ev, () => {
+    ['pointerdown', 'touchstart', 'touchend', 'pointerup', 'keydown', 'click'].forEach((ev) => document.addEventListener(ev, () => {
       if (bgm && bgmUnlocked && !musicMuted && (bgm.paused || bgm.ended) && !document.hidden) resumeMusic();
     }, true));
   }
