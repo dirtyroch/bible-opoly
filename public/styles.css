@@ -2344,3 +2344,99 @@ input[type="text"]:focus, input[type="number"]:focus, select:focus {
 @media (max-width: 860px) {
   .space.corner .board-token.piece-token { width: 10px; height: 13px; }
 }
+
+/* ===== v7 upgrade: home pace + solo, lobby pace, calm top bar, menu, banners, awards ===== */
+.home-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+.mode-chip {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 52px; padding: 6px 8px; border-radius: 12px; cursor: pointer;
+  border: 2px solid #d8bd7a; background: #fff8e6; color: #4b3118; font: inherit;
+}
+.mode-chip strong { font-size: 0.98rem; }
+.mode-chip span { font-size: 0.74rem; opacity: 0.8; }
+.mode-chip.selected { border-color: #8a3b1c; background: linear-gradient(#fff3d1, #f6dfa4); box-shadow: 0 0 0 2px rgba(138,59,28,.18); }
+.mode-chip:disabled { opacity: 0.7; cursor: default; }
+.btn-solo { width: 100%; font-size: 1.15rem; letter-spacing: 0.02em; }
+.home-actions .btn-gold.btn-lg { width: 100%; }
+
+.pace-box { border: 1.5px solid #d8bd7a; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; background: rgba(255,248,230,.6); }
+.pace-title { font-family: 'Cinzel', Georgia, serif; font-weight: 800; color: #8a3b1c; margin-bottom: 2px; }
+.pace-options { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 8px; }
+.pace-opt { display: inline-flex; align-items: center; gap: 6px; font-size: 0.86rem; font-weight: 600; }
+.pace-opt input[type=checkbox] { width: 20px; height: 20px; }
+.house-rules-details { margin-top: 4px; }
+.house-rules-details > summary { cursor: pointer; font-weight: 700; padding: 8px 4px; min-height: 40px; color: #6b4420; }
+
+.game-topbar { position: relative; }
+.topbar-turn {
+  font-weight: 700; font-size: 0.95rem; color: #f7f0df; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 46vw; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.06);
+}
+.topbar-turn.mine { background: linear-gradient(#f0d79a, #d4a94f); color: #3d2608; box-shadow: 0 0 0 2px rgba(240,215,154,.35); }
+.topbar-worth { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; padding: 2px 8px; }
+.tw-cash { font-weight: 800; color: #f6e2a8; font-size: 1rem; }
+.tw-net { font-size: 0.72rem; color: #d9ccb0; }
+.pill-timer { background: rgba(255,255,255,.1); border: 1px solid #c9a04a; color: #f6e2a8; font-weight: 700; white-space: nowrap; }
+.pill-timer.urgent { background: #8a2a1c; color: #fff; }
+.btn-menu { font-size: 1.2rem; min-width: 42px; }
+.menu-wrap { position: relative; }
+.game-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 280px; max-width: calc(100vw - 16px);
+  background: #fbf1d8; color: #3d2a12; border: 2px solid #c9a04a; border-radius: 14px; padding: 12px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 10px;
+}
+.game-menu.hidden { display: none; }
+.menu-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.menu-label { font-weight: 700; font-size: 0.86rem; }
+.menu-audio input[type=range] { flex: 1; min-width: 80px; accent-color: #8a3b1c; height: 28px; }
+.menu-audio .btn { color: #4b3118; border-color: #c9a04a; }
+.game-menu .pill-bank, .game-menu .pill-rules { color: #3d2a12; }
+
+.event-banner {
+  position: fixed; left: 50%; top: 62px; transform: translate(-50%, -12px); z-index: 70;
+  display: flex; align-items: center; gap: 10px; max-width: min(560px, calc(100vw - 20px));
+  padding: 10px 16px; border-radius: 14px; background: #fff8e6; color: #3d2a12;
+  border: 2px solid #c9a04a; box-shadow: 0 10px 26px rgba(0,0,0,.3); font-weight: 600;
+  opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+}
+.event-banner.show { opacity: 1; transform: translate(-50%, 0); }
+.event-banner.hidden { display: none; }
+.event-banner .eb-ico { font-size: 1.5rem; }
+.event-banner.kind-monopoly { background: linear-gradient(#fff4cf, #f4d98f); border-color: #b8862b; }
+.event-banner.kind-rent-big { background: #e9f6e6; border-color: #4f8a3c; }
+
+.player-net { font-size: 0.74rem; color: #6b5535; }
+.set-progress { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+.set-pip { font-size: 0.66rem; font-weight: 800; padding: 1px 5px; border-radius: 6px; color: #fff; background: var(--sc); opacity: .75; }
+.set-pip.complete { opacity: 1; outline: 2px solid #f0d060; }
+
+.victory-modal { max-width: 560px; max-height: 92vh; overflow-y: auto; }
+.awards-title { font-size: 0.95rem; text-align: center; margin: 10px 0 6px; color: #8a3b1c; }
+.victory-awards { display: grid; gap: 6px; }
+.award-row { display: flex; gap: 10px; align-items: center; text-align: left; background: #fff8e6; border: 1.5px solid #d8bd7a; border-radius: 10px; padding: 6px 10px; }
+.award-ico { font-size: 1.5rem; }
+.award-who { font-weight: 700; color: #4b3118; }
+.award-detail { font-size: 0.78rem; color: #6b5535; }
+.standing-row { display: flex; justify-content: space-between; padding: 3px 10px; font-size: 0.88rem; }
+.standing-row.winner { font-weight: 800; color: #8a3b1c; }
+.victory-actions { flex-wrap: wrap; justify-content: center; }
+.rules-quickstart { background: #fff8e6; border: 1.5px solid #d8bd7a; border-radius: 12px; padding: 8px 14px; margin-bottom: 10px; }
+.rules-quickstart ol { margin: 4px 0 4px 18px; padding: 0; }
+
+@media (max-width: 860px) {
+  .topbar-turn { max-width: 40vw; font-size: 0.82rem; padding: 4px 8px; }
+}
+@media (max-width: 420px) {
+  #view-game .mini-logo { display: none; }
+  .topbar-turn { max-width: 44vw; }
+  .tw-cash { font-size: 0.9rem; }
+  .home-card { padding-top: 12px; }
+  .home-mode { margin: 6px 0 8px; }
+}
+.game-menu .btn-ghost { color: #4b3118; border: 1.5px solid #c9a04a; background: #fff8e6; }
+.game-menu .pill-gold { color: #6b4420; background: #f6e4b6; border: 1px solid #c9a04a; }
+.game-menu .pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; }
+.game-menu .btn-block { width: 100%; min-height: 42px; }
+.game-menu .menu-audio .btn { min-width: 42px; min-height: 40px; }
+.menu-row .pill-rules { background: #1f6f78; color: #fff !important; }
+.game-menu #btn-sound-toggle svg, .game-menu #btn-music-toggle svg { color: #4b3118; } .game-menu #btn-sound-toggle, .game-menu #btn-music-toggle { background: #fff8e6; border: 1.5px solid #c9a04a; }

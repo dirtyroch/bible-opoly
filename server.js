@@ -81,8 +81,115 @@ function createAppServer() {
     const room = rooms.get(code);
     if (!room) return;
     room.lastActive = Date.now();
-    io.to(code).emit('state', room.game.getPublicState());
+    refreshTurnClock(code);
+    io.to(code).emit('state', { ...room.game.getPublicState(), turnClock: room.turnClock || null });
     scheduleBotStep(code);
+    scheduleAwayStep(code);
+  }
+
+  // ---- Optional turn timer (host setting; Quick-Deal defaults to 45 s) ----
+  // Only ever takes the "neutral" official action for the player on the clock:
+  // roll the dice, decline an unowned property (which starts the official auction),
+  // end the turn, or pass in an auction. It never buys, builds, trades, or declares bankruptcy.
+  function turnClockKey(g) {
+    if (g.phase === 'lobby' || g.phase === 'game_over') return null;
+    if (g.phase === 'auction' && g.auction) return `auction:${g.auction.spaceIndex}:${g.turnNumber}`;
+    if (g.phase === 'debt') return null; // debt needs a real decision; never auto-resolved
+    const cur = g.getCurrentPlayer();
+    if (!cur || cur.isBot) return null;
+    if (!['await_roll', 'await_buy', 'await_end_turn'].includes(g.phase)) return null;
+    return `${g.turnNumber}:${g.currentPlayerIndex}:${g.phase}:${g.doublesCount}:${cur.inJail ? 1 : 0}:${g.canRollAgain ? 1 : 0}`;
+  }
+
+  function refreshTurnClock(code) {
+    const room = rooms.get(code);
+    if (!room) return;
+    const g = room.game;
+    const secs = Number(g.houseRules.turnTimer) || 0;
+    const key = secs > 0 ? turnClockKey(g) : null;
+    if (!key) {
+      room.turnClock = null;
+      if (room.turnTimerHandle) {
+        clearTimeout(room.turnTimerHandle);
+        room.turnTimerHandle = null;
+      }
+      return;
+    }
+    if (room.turnClock && room.turnClock.key === key) return;
+    room.turnClock = { key, endsAt: Date.now() + secs * 1000, seconds: secs };
+    if (room.turnTimerHandle) clearTimeout(room.turnTimerHandle);
+    room.turnTimerHandle = setTimeout(() => {
+      room.turnTimerHandle = null;
+      const r = rooms.get(code);
+      if (!r || !r.turnClock || r.turnClock.key !== key) return;
+      if (turnClockKey(r.game) !== key) return;
+      if (applyTimerAction(r.game)) {
+        r.turnClock = null;
+        broadcastRoom(code);
+      }
+    }, secs * 1000 + 50);
+    if (room.turnTimerHandle.unref) room.turnTimerHandle.unref();
+  }
+
+  function applyTimerAction(g) {
+    if (g.phase === 'auction' && g.auction) {
+      let acted = false;
+      for (const id of g.auction.activeBidderIds.slice()) {
+        if (!g.auction || g.phase !== 'auction') break;
+        if (id === g.auction.highestBidderId) continue;
+        const p = g.getPlayer(id);
+        if (p && !p.isBot && g.auction && g.auction.activeBidderIds.includes(id)) {
+          if (g.passAuction(id).ok) acted = true;
+        }
+      }
+      if (acted) g._addLog('Auto-play: bidders who did not respond passed.', 'auction');
+      return acted;
+    }
+    const cur = g.getCurrentPlayer();
+    if (!cur || cur.isBot) return false;
+    const phase = g.phase;
+    let res = { ok: false };
+    if (phase === 'await_roll') res = g.rollDice(cur.id);
+    else if (phase === 'await_buy') res = g.declineProperty(cur.id);
+    else if (phase === 'await_end_turn') res = g.endTurn(cur.id);
+    if (res.ok) {
+      const what = phase === 'await_roll' ? 'rolled the dice' : phase === 'await_buy' ? 'declined the property' : 'ended the turn';
+      g._addLog(`Auto-play for ${cur.name}: ${what}.`, 'system');
+    }
+    return !!res.ok;
+  }
+
+  // Players who disconnect mid-game shouldn't freeze the table: after a short grace
+  // period their pending decision takes the same neutral action as the turn timer.
+  function scheduleAwayStep(code) {
+    const room = rooms.get(code);
+    if (!room) return;
+    if (room.awayTimer) {
+      clearTimeout(room.awayTimer);
+      room.awayTimer = null;
+    }
+    const g = room.game;
+    if (g.phase === 'lobby' || g.phase === 'game_over') return;
+    const humans = g.players.filter((p) => !p.isBot);
+    if (!humans.length || humans.every((p) => !p.connected)) return; // nobody watching
+    let away = false;
+    if (g.phase === 'auction' && g.auction) {
+      away = g.auction.activeBidderIds.some((id) => {
+        const p = g.getPlayer(id);
+        return id !== g.auction.highestBidderId && p && !p.isBot && !p.connected;
+      });
+    } else if (['await_roll', 'await_buy', 'await_end_turn'].includes(g.phase)) {
+      const cur = g.getCurrentPlayer();
+      away = !!(cur && !cur.isBot && !cur.connected);
+    }
+    if (!away) return;
+    room.awayTimer = setTimeout(() => {
+      room.awayTimer = null;
+      const r = rooms.get(code);
+      if (!r) return;
+      if (applyTimerAction(r.game)) broadcastRoom(code);
+    }, 20000);
+    if (room.awayTimer.unref) room.awayTimer.unref();
   }
 
   // Human-friendly bot pacing: bots pause like people, and wait for the
@@ -103,6 +210,12 @@ function createAppServer() {
     }
     room.botSeenPos = Object.fromEntries(g.players.map((p) => [p.id, p.position]));
     const between = (a, b) => Math.round(a + Math.random() * (b - a));
+    if (g.isBrisk()) {
+      // Brisk pacing (Quick-Deal mode or "Brisk Bots"): bots act in ~0.6–0.9 s, and only
+      // wait for the (faster) hop animation after a move.
+      if (moved > 0) return Math.min(1400, Math.max(650, moved * 95 + 380));
+      return between(600, 900);
+    }
     if (moved > 0) {
       if (jailed) return 1900;
       return Math.max(1500, moved * 180 + 700);
@@ -188,6 +301,28 @@ function createAppServer() {
       broadcastRoom(code);
     });
 
+    // 1-tap solo: create a table, seat AI bots, apply the chosen pace, and start.
+    socket.on('quickSolo', ({ name, token, playerId, bots, gameMode }, cb = () => {}) => {
+      const code = generateRoomCode(rooms);
+      const game = new BibleOpolyGame({ roomCode: code });
+      const pid = playerId || `p_${Math.random().toString(36).slice(2, 10)}`;
+      const res = game.addPlayer({ id: pid, name, token, isBot: false, socketId: socket.id });
+      if (!res.ok) return cb(res);
+      rooms.set(code, { game, chat: [], lastActive: Date.now(), botTimer: null });
+      socket.join(code);
+      socket.data = { roomCode: code, playerId: pid };
+      const botCount = Math.max(1, Math.min(9, Number(bots) || 3));
+      for (let i = 0; i < botCount; i++) {
+        const usedNames = new Set(game.players.map((p) => p.name));
+        const botName = BOT_NAMES.find((n) => !usedNames.has(n)) || `Bot ${game.players.length + 1}`;
+        game.addPlayer({ id: `bot_${Math.random().toString(36).slice(2, 8)}`, name: botName, isBot: true });
+      }
+      game.setHouseRules(pid, { gameMode: gameMode === 'quick' ? 'quick' : 'classic' });
+      const started = game.startGame(pid);
+      cb({ ok: started.ok, error: started.error, roomCode: code, playerId: pid, state: game.getPublicState(), chat: [] });
+      broadcastRoom(code);
+    });
+
     socket.on('joinRoom', ({ roomCode, name, token, playerId }, cb = () => {}) => {
       const code = String(roomCode || '').trim().toUpperCase();
       const room = rooms.get(code);
@@ -264,8 +399,11 @@ function createAppServer() {
     socket.on('rematch', (_, cb = () => {}) => {
       const ctx = getContext();
       if (!ctx) return cb({ ok: false, error: 'Not in a room.' });
-      if (ctx.game.hostId !== ctx.playerId) return cb({ ok: false, error: 'Only host can start rematch.' });
       if (ctx.game.phase !== 'game_over') return cb({ ok: false, error: 'Game is not over.' });
+      // Quick Rematch: any seated player can start it (1 click, same table & settings).
+      if (ctx.room.rematchStarting) return cb({ ok: true });
+      ctx.room.rematchStarting = true;
+      setTimeout(() => { ctx.room.rematchStarting = false; }, 1500);
       ctx.game.phase = 'lobby';
       const res = ctx.game.startGame(ctx.playerId);
       cb(res);

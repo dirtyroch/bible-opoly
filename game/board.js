@@ -517,6 +517,10 @@ const DEFAULT_HOUSE_RULES = {
   snakeEyesBonus: false,
   fastStart: false,
   startingCash: 1500,
+  gameMode: 'classic',
+  turnTimer: 0,
+  quickDealCount: 2,
+  briskBots: false,
 };
 
 module.exports = {

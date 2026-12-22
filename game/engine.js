@@ -8,6 +8,7 @@ const {
   PURCHASABLE_TYPES,
   TOKENS,
   DEFAULT_HOUSE_RULES,
+  GROUP_NAMES,
 } = require('./board');
 const { PROPHECY_CARDS, MANNA_CARDS } = require('./cards');
 
@@ -73,6 +74,58 @@ class BibleOpolyGame {
     this.tradeSeq = 1;
     this.winnerId = null;
     this.log = [];
+    this.eventSeq = 0;
+    this.lastEvent = null;
+    this.dealtProperties = {};
+  }
+
+  _freshStats() {
+    return {
+      rentCollected: 0,
+      biggestRent: 0,
+      rentsCollected: 0,
+      propsBought: 0,
+      trades: 0,
+      jailVisits: 0,
+      jailEscapes: 0,
+      buildingsBuilt: 0,
+      auctionsWon: 0,
+    };
+  }
+
+  _stat(playerId, key, amount = 1) {
+    const p = this.getPlayer(playerId);
+    if (!p) return;
+    if (!p.stats) p.stats = this._freshStats();
+    p.stats[key] = (p.stats[key] || 0) + amount;
+  }
+
+  // Celebration events for clients (rent paid, property bought, monopoly completed).
+  _emitEvent(kind, data = {}) {
+    this.eventSeq += 1;
+    this.lastEvent = { seq: this.eventSeq, kind, ...data };
+  }
+
+  _monopolySnapshot() {
+    const snap = {};
+    for (const p of this.players) {
+      snap[p.id] = Object.keys(COLOR_GROUPS).filter((g) => this.hasMonopoly(p.id, g));
+    }
+    return snap;
+  }
+
+  _checkNewMonopolies(before) {
+    if (!before) return;
+    for (const p of this.players) {
+      if (p.bankrupt) continue;
+      for (const g of Object.keys(COLOR_GROUPS)) {
+        if (this.hasMonopoly(p.id, g) && !(before[p.id] || []).includes(g)) {
+          this._addLog(`🎉 ${p.name} completed the ${GROUP_NAMES[g] || g} color set — a Monopoly!`, 'property');
+          this._emitEvent('monopoly', { playerId: p.id, playerName: p.name, group: g, groupName: GROUP_NAMES[g] || g });
+          this._emitSound('jackpot');
+        }
+      }
+    }
   }
 
   _addLog(text, type = 'info') {
@@ -138,6 +191,7 @@ class BibleOpolyGame {
       jailTurns: 0,
       jailCards: [], // array of 'chance' | 'chest'
       bankrupt: false,
+      stats: this._freshStats(),
     };
 
     this.players.push(player);
@@ -198,6 +252,7 @@ class BibleOpolyGame {
       'noRentInJail',
       'snakeEyesBonus',
       'fastStart',
+      'briskBots',
     ];
     for (const k of boolKeys) {
       if (typeof patch[k] === 'boolean') next[k] = patch[k];
@@ -208,6 +263,21 @@ class BibleOpolyGame {
     if (patch.startingCash !== undefined) {
       const val = Number(patch.startingCash);
       if (allowedCash.includes(val)) next.startingCash = val;
+    }
+    // Game pace: 'classic' (exact official setup) or 'quick' (official Quick-Deal short game:
+    // each player is dealt 2 Title Deeds and pays the Bank their printed prices).
+    if (patch.gameMode === 'classic' || patch.gameMode === 'quick') {
+      next.gameMode = patch.gameMode;
+      if (patch.gameMode === 'quick' && patch.turnTimer === undefined && !next.turnTimer) next.turnTimer = 45;
+      if (patch.gameMode === 'classic' && patch.turnTimer === undefined) next.turnTimer = 0;
+    }
+    if (patch.turnTimer !== undefined) {
+      const t = Number(patch.turnTimer);
+      if ([0, 30, 45, 60, 90].includes(t)) next.turnTimer = t;
+    }
+    if (patch.quickDealCount !== undefined) {
+      const c = Number(patch.quickDealCount);
+      if ([2, 3].includes(c)) next.quickDealCount = c;
     }
     this.houseRules = next;
     for (const p of this.players) {
@@ -239,7 +309,10 @@ class BibleOpolyGame {
       p.jailTurns = 0;
       p.jailCards = [];
       p.bankrupt = false;
+      p.stats = this._freshStats();
     }
+    this.dealtProperties = {};
+    this.lastEvent = null;
 
     for (const key of Object.keys(this.properties)) {
       this.properties[key].ownerId = null;
@@ -251,7 +324,30 @@ class BibleOpolyGame {
     this.chanceDeck = shuffle(PROPHECY_CARDS.map((c) => c.id), this.rng);
     this.chestDeck = shuffle(MANNA_CARDS.map((c) => c.id), this.rng);
 
-    if (this.houseRules.fastStart) {
+    if (this.houseRules.gameMode === 'quick') {
+      // Official Monopoly "Quick Game" / short-game setup: the Banker shuffles the Title Deed
+      // cards and deals two (or three) to each player; each player immediately pays the Bank
+      // the price printed on the deeds received. All other rules stay official.
+      const count = this.houseRules.quickDealCount === 3 ? 3 : 2;
+      const deck = shuffle(Object.keys(this.properties).map(Number), this.rng);
+      for (const p of this.players) {
+        const dealt = [];
+        let cost = 0;
+        for (let i = 0; i < count && deck.length > 0; i++) {
+          const idx = deck.pop();
+          this.properties[idx].ownerId = p.id;
+          dealt.push(idx);
+          cost += BOARD[idx].price;
+        }
+        p.cash -= cost;
+        this.dealtProperties[p.id] = dealt;
+        this._addLog(
+          `Quick-Deal: ${p.name} was dealt ${dealt.map((i) => BOARD[i].name).join(' & ')} and paid $${cost} to the Bank.`,
+          'system'
+        );
+      }
+      this._emitEvent('deal', {});
+    } else if (this.houseRules.fastStart) {
       const allProps = shuffle(Object.keys(this.properties).map(Number), this.rng);
       for (const p of this.players) {
         const dealt = [];
@@ -364,6 +460,7 @@ class BibleOpolyGame {
     }
     player.inJail = false;
     player.jailTurns = 0;
+    this._stat(player.id, 'jailEscapes');
     this._addLog(`${player.name} paid $50 to leave the Lion's Den.`, 'jail');
     this._emitSound('buy');
     return { ok: true };
@@ -391,6 +488,7 @@ class BibleOpolyGame {
     }
     player.inJail = false;
     player.jailTurns = 0;
+    this._stat(player.id, 'jailEscapes');
     this._addLog(`${player.name} used a Get Out of the Lion's Den Free card!`, 'jail');
     this._emitSound('card');
     return { ok: true };
@@ -425,6 +523,7 @@ class BibleOpolyGame {
         player.jailTurns = 0;
         this.doublesCount = 0;
         this.canRollAgain = false; // Official rule: no extra roll after doubles out of Jail
+        this._stat(player.id, 'jailEscapes');
         this._addLog(
           `${player.name} rolled doubles (${d1}+${d2}) and escaped the Lion's Den!`,
           'jail'
@@ -447,6 +546,7 @@ class BibleOpolyGame {
 
       // 3rd failed roll: MUST pay $50 fine and move total
       player.inJail = false;
+      this._stat(player.id, 'jailEscapes');
       player.jailTurns = 0;
       this.canRollAgain = false;
       this._addLog(
@@ -529,6 +629,7 @@ class BibleOpolyGame {
     player.position = 10;
     player.inJail = true;
     player.jailTurns = 0;
+    this._stat(player.id, 'jailVisits');
     this.doublesCount = 0;
     this.canRollAgain = false;
     this._addLog(`${player.name} was sent to the Lion's Den! (${reason})`, 'jail');
@@ -776,6 +877,22 @@ class BibleOpolyGame {
     this._finishStep();
   }
 
+  _recordRent(payerId, creditorId, amount, reason) {
+    if (creditorId === 'bank' || !/^Rent/.test(String(reason || ''))) return;
+    this._stat(creditorId, 'rentCollected', amount);
+    this._stat(creditorId, 'rentsCollected');
+    const c = this.getPlayer(creditorId);
+    if (c && c.stats && amount > c.stats.biggestRent) c.stats.biggestRent = amount;
+    const payer = this.getPlayer(payerId);
+    this._emitEvent('rent', {
+      playerId: creditorId,
+      playerName: c ? c.name : '',
+      payerId,
+      payerName: payer ? payer.name : '',
+      amount,
+    });
+  }
+
   _processPendingCharges() {
     while (this.pendingCharges.length > 0) {
       const charge = this.pendingCharges.shift();
@@ -783,6 +900,7 @@ class BibleOpolyGame {
       if (!payer || payer.bankrupt) continue;
       if (payer.cash >= charge.amount) {
         payer.cash -= charge.amount;
+        this._recordRent(payer.id, charge.creditorId, charge.amount, charge.reason);
         if (charge.creditorId === 'bank') {
           if (charge.addToPot && this.houseRules.freeParkingJackpot) {
             this.freeParkingPot += charge.amount;
@@ -806,6 +924,7 @@ class BibleOpolyGame {
     }
     if (player.cash >= amount) {
       player.cash -= amount;
+      this._recordRent(player.id, creditorId, amount, reason);
       if (creditorId === 'bank') {
         if (addToPot && this.houseRules.freeParkingJackpot) {
           this.freeParkingPot += amount;
@@ -878,9 +997,13 @@ class BibleOpolyGame {
     }
 
     player.cash -= space.price;
+    const monoBefore = this._monopolySnapshot();
     prop.ownerId = player.id;
     this.pendingBuySpace = null;
+    this._stat(player.id, 'propsBought');
+    this._emitEvent('buy', { playerId: player.id, playerName: player.name, spaceIndex: space.index, spaceName: space.name, amount: space.price });
     this._addLog(`${player.name} bought ${space.name} for $${space.price}.`, 'property');
+    this._checkNewMonopolies(monoBefore);
     this._emitSound('buy');
     this._finishStep();
     return { ok: true };
@@ -1015,12 +1138,17 @@ class BibleOpolyGame {
     if (highestBidderId) {
       const winner = this.getPlayer(highestBidderId);
       winner.cash -= highestBid;
+      const monoBeforeAuction = this._monopolySnapshot();
       this.properties[spaceIndex].ownerId = winner.id;
+      this._stat(winner.id, 'propsBought');
+      this._stat(winner.id, 'auctionsWon');
+      this._emitEvent('buy', { playerId: winner.id, playerName: winner.name, spaceIndex, spaceName: BOARD[spaceIndex].name, amount: highestBid, auction: true });
       this._addLog(
         `Sold! ${winner.name} won ${BOARD[spaceIndex].name} at auction for $${highestBid}!`,
         'auction'
       );
       this._emitSound('buy');
+      this._checkNewMonopolies(monoBeforeAuction);
     } else {
       this._addLog(`No bids — ${BOARD[spaceIndex].name} remains unowned.`, 'auction');
     }
@@ -1100,11 +1228,13 @@ class BibleOpolyGame {
       prop.houses = 5;
       this.bankHotels -= 1;
       this.bankHouses += 4;
+      this._stat(player.id, 'buildingsBuilt');
       this._addLog(`${player.name} built a Temple (Hotel) on ${space.name} for $${space.houseCost}!`, 'build');
       this._emitSound('build_temple');
     } else {
       prop.houses += 1;
       this.bankHouses -= 1;
+      this._stat(player.id, 'buildingsBuilt');
       this._addLog(
         `${player.name} built Chapel #${prop.houses} on ${space.name} (${prop.houses} house${prop.houses === 1 ? '' : 's'}) for $${space.houseCost}.`,
         'build'
@@ -1404,6 +1534,7 @@ class BibleOpolyGame {
       this.freeParkingPot += fromMortgageFee + toMortgageFee;
     }
 
+    const monoBeforeTrade = this._monopolySnapshot();
     for (const pIdx of trade.offerProperties) {
       this.properties[pIdx].ownerId = to.id;
       if (this.properties[pIdx].mortgaged) {
@@ -1423,7 +1554,10 @@ class BibleOpolyGame {
       from.jailCards.push(to.jailCards.shift());
     }
 
+    this._stat(from.id, 'trades');
+    this._stat(to.id, 'trades');
     this._addLog(`${to.name} accepted the trade with ${from.name}!`, 'trade');
+    this._checkNewMonopolies(monoBeforeTrade);
     this._emitSound('trade_accept');
     return { ok: true };
   }
@@ -1462,6 +1596,7 @@ class BibleOpolyGame {
     const { amount, creditorId, reason, addToPot } = this.debt;
     this.debt = null;
     player.cash -= amount;
+    this._recordRent(player.id, creditorId, amount, reason);
     if (creditorId === 'bank') {
       if (addToPot && this.houseRules.freeParkingJackpot) {
         this.freeParkingPot += amount;
@@ -1830,6 +1965,115 @@ class BibleOpolyGame {
     return false;
   }
 
+  netWorth(playerId) {
+    const p = this.getPlayer(playerId);
+    if (!p || p.bankrupt) return 0;
+    let total = p.cash;
+    for (const prop of Object.values(this.properties)) {
+      if (prop.ownerId !== playerId) continue;
+      const sp = BOARD[prop.index];
+      total += prop.mortgaged ? Math.floor(sp.price / 2) : sp.price;
+      if (prop.houses > 0 && sp.houseCost) {
+        // A Temple counts as the 4 Chapels plus the Temple upgrade (5 x cost).
+        total += prop.houses * sp.houseCost;
+      }
+    }
+    return total;
+  }
+
+  colorSetProgress(playerId) {
+    return Object.keys(COLOR_GROUPS).map((g) => {
+      const idx = COLOR_GROUPS[g];
+      return {
+        group: g,
+        name: GROUP_NAMES[g] || g,
+        owned: idx.filter((i) => this.properties[i].ownerId === playerId).length,
+        total: idx.length,
+      };
+    });
+  }
+
+  computeAwards() {
+    if (this.phase !== 'game_over') return [];
+    const awards = [];
+    const pool = this.players;
+    const pick = (scoreFn) => {
+      let best = null;
+      let bestScore = 0;
+      for (const p of pool) {
+        const v = scoreFn(p);
+        if (v > bestScore) {
+          bestScore = v;
+          best = p;
+        }
+      }
+      return best ? { player: best, value: bestScore } : null;
+    };
+    const st = (p) => p.stats || this._freshStats();
+    const propsOf = (p) => Object.values(this.properties).filter((pr) => pr.ownerId === p.id).length;
+    const setsOf = (p) => Object.keys(COLOR_GROUPS).filter((g) => this.hasMonopoly(p.id, g)).length;
+    const buildingsOf = (p) =>
+      Object.values(this.properties)
+        .filter((pr) => pr.ownerId === p.id)
+        .reduce((s, pr) => s + pr.houses, 0);
+
+    const kb = pick((p) => setsOf(p) * 100 + buildingsOf(p) * 10 + propsOf(p));
+    if (kb) {
+      awards.push({
+        id: 'kingdom',
+        title: 'Kingdom Builder',
+        playerId: kb.player.id,
+        playerName: kb.player.name,
+        detail: `${setsOf(kb.player)} color set${setsOf(kb.player) === 1 ? '' : 's'} · ${buildingsOf(kb.player)} building${buildingsOf(kb.player) === 1 ? '' : 's'} · ${propsOf(kb.player)} properties`,
+      });
+    }
+    const rc = pick((p) => st(p).rentCollected);
+    if (rc) {
+      awards.push({
+        id: 'rent',
+        title: 'Biggest Rent Collector',
+        playerId: rc.player.id,
+        playerName: rc.player.name,
+        detail: `$${rc.value.toLocaleString('en-US')} rent collected · biggest single rent $${st(rc.player).biggestRent.toLocaleString('en-US')}`,
+      });
+    }
+    const mt = pick((p) => st(p).trades);
+    if (mt) {
+      awards.push({
+        id: 'trader',
+        title: 'Master Trader',
+        playerId: mt.player.id,
+        playerName: mt.player.name,
+        detail: `${mt.value} trade${mt.value === 1 ? '' : 's'} completed`,
+      });
+    }
+    const ld = pick((p) => st(p).jailEscapes * 10 + st(p).jailVisits);
+    if (ld) {
+      awards.push({
+        id: 'den',
+        title: "Lion's Den Survivor",
+        playerId: ld.player.id,
+        playerName: ld.player.name,
+        detail: `${st(ld.player).jailVisits} visit${st(ld.player).jailVisits === 1 ? '' : 's'} · ${st(ld.player).jailEscapes} escape${st(ld.player).jailEscapes === 1 ? '' : 's'}`,
+      });
+    }
+    const ah = pick((p) => st(p).auctionsWon);
+    if (ah) {
+      awards.push({
+        id: 'auction',
+        title: 'Auction Hawk',
+        playerId: ah.player.id,
+        playerName: ah.player.name,
+        detail: `${ah.value} auction${ah.value === 1 ? '' : 's'} won`,
+      });
+    }
+    return awards;
+  }
+
+  isBrisk() {
+    return this.houseRules.gameMode === 'quick' || !!this.houseRules.briskBots;
+  }
+
   getPublicState() {
     return {
       roomCode: this.roomCode,
@@ -1844,6 +2088,10 @@ class BibleOpolyGame {
       lastDice: this.lastDice,
       lastCard: this.lastCard,
       lastSound: this.lastSound,
+      lastEvent: this.lastEvent,
+      awards: this.computeAwards(),
+      dealtProperties: this.dealtProperties,
+      briskBots: this.isBrisk(),
       bankHouses: this.bankHouses,
       bankHotels: this.bankHotels,
       freeParkingPot: this.freeParkingPot,
@@ -1864,6 +2112,9 @@ class BibleOpolyGame {
         jailTurns: p.jailTurns,
         jailCardsCount: p.jailCards.length,
         bankrupt: p.bankrupt,
+        netWorth: this.netWorth(p.id),
+        stats: { ...(p.stats || this._freshStats()) },
+        colorSets: this.colorSetProgress(p.id),
       })),
       properties: Object.fromEntries(
         Object.entries(this.properties).map(([k, v]) => [k, { ...v }])

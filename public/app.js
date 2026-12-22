@@ -10,6 +10,15 @@
   let selectedToken = 'dove';
   let soundMuted = localStorage.getItem('bibleopoly_muted') === '1';
   let musicMuted = localStorage.getItem('bibleopoly_music_muted') === '1';
+  let sfxVolume = Number(localStorage.getItem('bibleopoly_sfx_vol') ?? '0.45');
+  let musicVolume = Number(localStorage.getItem('bibleopoly_music_vol') ?? '0.28');
+  if (!Number.isFinite(sfxVolume)) sfxVolume = 0.45;
+  if (!Number.isFinite(musicVolume)) musicVolume = 0.28;
+  let homeMode = localStorage.getItem('bibleopoly_mode') === 'quick' ? 'quick' : 'classic';
+  let lastEventSeq = 0;
+  let eventBannerTimer = null;
+  let timerTick = null;
+  const AWARD_ICONS = { kingdom: '🏰', rent: '💰', trader: '🤝', den: '🦁', auction: '🔨' };
   let lastSoundSeq = 0;
   let openDeedIndex = null;
   let activeTab = 'players';
@@ -168,14 +177,15 @@
     const src = list[Math.floor(Math.random() * list.length)];
     try {
       const a = new Audio(src);
-      a.volume = 0.45;
+      a.volume = Math.max(0, Math.min(1, sfxVolume));
       a.play().catch(() => {});
     } catch (_) {}
   }
 
 
   // ---- Background music: solo old Irish harp (looping, gentle level) ----
-  const MUSIC_VOLUME = 0.28;
+  const MUSIC_VOLUME_DEFAULT = 0.28;
+  let MUSIC_VOLUME = musicVolume;
   let bgm = null;
   let bgmFade = null;
   let bgmUnlocked = false;
@@ -311,6 +321,12 @@
     return list;
   }
 
+  function rulesPillText(hr) {
+    const labels = activeHouseRuleLabels(hr);
+    const mode = hr && hr.gameMode === 'quick' ? '⚡ Quick-Deal' : 'Official Rules';
+    return labels.length ? `${mode} + ${labels.length} House Rule${labels.length > 1 ? 's' : ''}` : mode;
+  }
+
   function showView(viewId) {
     document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
     $(viewId).classList.add('active');
@@ -391,6 +407,7 @@
         sessionStorage.setItem('bibleopoly_pid', myPlayerId);
         sessionStorage.setItem('bibleopoly_room', myRoomCode);
         chatMessages = res.chat || [];
+        if (homeMode === 'quick') socket.emit('updateHouseRules', { gameMode: 'quick' });
         onStateUpdate(res.state);
       });
     });
@@ -410,6 +427,105 @@
       });
     });
 
+    // Home pace selector
+    const syncHomeMode = () => {
+      document.querySelectorAll('[data-mode]').forEach((b) => {
+        const on = b.dataset.mode === homeMode;
+        b.classList.toggle('selected', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+    };
+    document.querySelectorAll('[data-mode]').forEach((b) => {
+      b.addEventListener('click', () => {
+        homeMode = b.dataset.mode === 'quick' ? 'quick' : 'classic';
+        localStorage.setItem('bibleopoly_mode', homeMode);
+        playSound('tap');
+        syncHomeMode();
+      });
+    });
+    syncHomeMode();
+
+    const rememberRoom = (res) => {
+      myPlayerId = res.playerId;
+      myRoomCode = res.roomCode;
+      sessionStorage.setItem('bibleopoly_pid', myPlayerId);
+      sessionStorage.setItem('bibleopoly_room', myRoomCode);
+      chatMessages = res.chat || [];
+      lastEventSeq = res.state && res.state.lastEvent ? res.state.lastEvent.seq : 0;
+      onStateUpdate(res.state);
+    };
+
+    // 1-tap solo vs bots
+    $('btn-solo').addEventListener('click', () => {
+      const name = $('input-name').value.trim() || 'Player';
+      $('btn-solo').disabled = true;
+      socket.emit('quickSolo', { name, token: selectedToken, playerId: myPlayerId, bots: 3, gameMode: homeMode }, (res) => {
+        $('btn-solo').disabled = false;
+        if (!res || !res.ok) return toast((res && res.error) || 'Could not start solo game');
+        rememberRoom(res);
+      });
+    });
+
+    // Lobby pace controls
+    document.querySelectorAll('[data-lmode]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (!state || state.hostId !== myPlayerId) return toast('Only the host can change the game pace.');
+        emitAction('updateHouseRules', { gameMode: b.dataset.lmode });
+      });
+    });
+    $('rule-turnTimer').addEventListener('change', (e) => emitAction('updateHouseRules', { turnTimer: Number(e.target.value) }));
+    $('rule-quickDealCount').addEventListener('change', (e) => emitAction('updateHouseRules', { quickDealCount: Number(e.target.value) }));
+    $('rule-briskBots').addEventListener('change', (e) => emitAction('updateHouseRules', { briskBots: e.target.checked }));
+
+    // Game menu drawer
+    const menu = $('game-menu');
+    $('btn-game-menu').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = menu.classList.toggle('hidden') === false;
+      $('btn-game-menu').setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', (e) => {
+      if (!menu.classList.contains('hidden') && !menu.contains(e.target)) {
+        menu.classList.add('hidden');
+        $('btn-game-menu').setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        menu.classList.add('hidden');
+        $('modal-rules').classList.add('hidden');
+      }
+    });
+    $('btn-menu-leave').addEventListener('click', () => {
+      if (state && state.phase !== 'game_over' && !window.confirm('Leave this game?')) return;
+      sessionStorage.removeItem('bibleopoly_room');
+      window.location.href = window.location.origin + '/';
+    });
+
+    // Volume sliders
+    const sfxSlider = $('sfx-volume');
+    const musicSlider = $('music-volume');
+    sfxSlider.value = String(Math.round(sfxVolume * 100));
+    musicSlider.value = String(Math.round(musicVolume * 100));
+    sfxSlider.addEventListener('input', (e) => {
+      sfxVolume = Number(e.target.value) / 100;
+      localStorage.setItem('bibleopoly_sfx_vol', String(sfxVolume));
+      if (soundMuted && sfxVolume > 0) {
+        soundMuted = false;
+        localStorage.setItem('bibleopoly_muted', '0');
+        updateSoundBtn();
+      }
+    });
+    sfxSlider.addEventListener('change', () => playSound('buy'));
+    musicSlider.addEventListener('input', (e) => {
+      musicVolume = Number(e.target.value) / 100;
+      MUSIC_VOLUME = musicVolume;
+      localStorage.setItem('bibleopoly_music_vol', String(musicVolume));
+      if (bgm && !bgmFade) bgm.volume = musicMuted ? 0 : MUSIC_VOLUME;
+    });
+
+    $('btn-save-card').addEventListener('click', saveWinnerCard);
+
     $('btn-add-bot').addEventListener('click', () => emitAction('addBot'));
     $('btn-start-game').addEventListener('click', () => emitAction('startGame'));
     $('btn-rematch').addEventListener('click', () => {
@@ -425,12 +541,24 @@
       showView('view-home');
     });
 
-    const copyInvite = () => {
+    const copyInvite = async () => {
       if (!myRoomCode) return;
       const url = `${window.location.origin}/?room=${myRoomCode}`;
-      navigator.clipboard?.writeText(url).catch(() => {});
-      toast(`Copied invite link for room ${myRoomCode}!`);
+      const shareData = { title: 'Bible-opoly · Roch Games', text: `Join my Bible-opoly table! Room ${myRoomCode}`, url };
+      if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (_) {}
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        toast(`Invite link copied: ${url}`);
+      } catch (_) {
+        window.prompt('Copy this invite link:', url);
+      }
     };
+    $('btn-share-invite').addEventListener('click', copyInvite);
     $('btn-copy-code-lobby').addEventListener('click', copyInvite);
     $('btn-copy-code-game').addEventListener('click', copyInvite);
 
@@ -619,8 +747,27 @@
     const hr = state.houseRules;
     const labels = activeHouseRuleLabels(hr);
     const statusEl = $('lobby-rules-status');
-    statusEl.textContent = labels.length === 0 ? 'Official Rules' : `${labels.length} House Rule${labels.length > 1 ? 's' : ''}`;
+    statusEl.textContent = rulesPillText(hr);
     statusEl.className = `badge ${labels.length === 0 ? 'badge-official' : ''}`;
+    $('lobby-house-count').textContent = labels.length ? `(${labels.length} on)` : '(none)';
+
+    const quick = hr.gameMode === 'quick';
+    document.querySelectorAll('[data-lmode]').forEach((b) => {
+      const on = (b.dataset.lmode === 'quick') === quick;
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.disabled = !isHost;
+    });
+    $('pace-desc').textContent = quick
+      ? `Quick-Deal (official short game): ${hr.quickDealCount === 3 ? 3 : 2} Title Deeds are dealt to each player, who pays the Bank their printed prices. All other rules stay official.`
+      : 'Classic: every property starts unowned, exactly like official Monopoly.';
+    $('opt-quickDealCount').style.display = quick ? '' : 'none';
+    $('rule-quickDealCount').value = String(hr.quickDealCount === 3 ? 3 : 2);
+    $('rule-quickDealCount').disabled = !isHost;
+    $('rule-turnTimer').value = String(hr.turnTimer || 0);
+    $('rule-turnTimer').disabled = !isHost;
+    $('rule-briskBots').checked = !!hr.briskBots || quick;
+    $('rule-briskBots').disabled = !isHost || quick;
 
     $('rule-startingCash').value = String(hr.startingCash);
     $('rule-startingCash').disabled = !isHost;
@@ -634,6 +781,209 @@
     renderChat();
   }
 
+
+  // ---- Turn banner, top bar status, celebrations, awards ----
+  function myTurnPrompt() {
+    const me = getMe();
+    if (!me || state.phase === 'game_over') return 'Game Over';
+    if (state.phase === 'debt' && state.debt) {
+      return state.debt.playerId === me.id ? `Raise $${state.debt.amount.toLocaleString()} — sell, mortgage, or trade` : 'Your Turn';
+    }
+    if (state.currentPlayerId !== me.id) return 'Your Turn';
+    if (state.phase === 'await_roll') {
+      if (me.inJail) return "Lion's Den — Roll for Doubles, pay $50, or use a card";
+      return state.canRollAgain ? 'Doubles! Your turn — Roll Again' : 'Your turn — Roll Dice!';
+    }
+    if (state.phase === 'await_buy' && state.pendingBuySpace !== null) {
+      const sp = META.board[state.pendingBuySpace];
+      return `Buy ${sp.shortName || sp.name} for $${sp.price}, or decline${state.houseRules.noAuctions ? '' : ' → auction'}`;
+    }
+    if (state.phase === 'await_end_turn') return 'Build or trade, then End Turn →';
+    return 'Your Turn';
+  }
+
+  function myTurnShort() {
+    const me = getMe();
+    if (!me) return 'Spectating';
+    if (state.phase === 'debt' && state.debt && state.debt.playerId === me.id) return 'Settle debt';
+    if (state.currentPlayerId !== me.id) return 'Your move?';
+    if (state.phase === 'await_roll') return state.canRollAgain ? 'Roll again!' : 'Your turn: Roll!';
+    if (state.phase === 'await_buy') return 'Buy or decline?';
+    if (state.phase === 'await_end_turn') return 'End turn →';
+    return 'Your turn';
+  }
+
+  function renderTopbarStatus() {
+    const me = getMe();
+    const current = getPlayer(state.currentPlayerId);
+    const turnEl = $('topbar-turn');
+    if (state.phase === 'game_over') {
+      const w = getPlayer(state.winnerId);
+      turnEl.textContent = w ? `${w.name} wins!` : 'Game Over';
+      turnEl.classList.remove('mine');
+    } else if (state.phase === 'auction') {
+      turnEl.textContent = 'Live Auction';
+      turnEl.classList.remove('mine');
+    } else if (state.phase === 'debt' && state.debt) {
+      const d = getPlayer(state.debt.playerId);
+      const mine = me && d && d.id === me.id;
+      turnEl.textContent = mine ? 'Settle your debt' : `${d ? d.name : 'Player'} is raising funds`;
+      turnEl.classList.toggle('mine', !!mine);
+    } else if (current) {
+      const mine = me && current.id === me.id;
+      const narrow = window.innerWidth <= 600;
+      turnEl.textContent = mine ? (narrow ? myTurnShort() : myTurnPrompt()) : `${current.name}'s turn`;
+      turnEl.classList.toggle('mine', !!mine);
+    }
+    if (me) {
+      $('topbar-cash').textContent = `$${me.cash.toLocaleString()}`;
+      $('topbar-net').textContent = `Net $${(me.netWorth ?? me.cash).toLocaleString()}`;
+      $('topbar-worth').style.display = me.bankrupt ? 'none' : '';
+    } else {
+      $('topbar-worth').style.display = 'none';
+    }
+    updateTimerPill();
+  }
+
+  function updateTimerPill() {
+    const pill = $('turn-timer-pill');
+    if (timerTick) {
+      clearInterval(timerTick);
+      timerTick = null;
+    }
+    const clock = state && state.turnClock;
+    if (!clock || state.phase === 'game_over') {
+      pill.classList.add('hidden');
+      return;
+    }
+    const draw = () => {
+      const left = Math.max(0, Math.ceil((clock.endsAt - Date.now()) / 1000));
+      $('turn-timer-val').textContent = String(left);
+      pill.classList.remove('hidden');
+      pill.classList.toggle('urgent', left <= 10);
+    };
+    draw();
+    timerTick = setInterval(draw, 500);
+  }
+
+  function showEventBanner(html, kind) {
+    const el = $('event-banner');
+    el.innerHTML = html;
+    el.className = `event-banner show kind-${kind}`;
+    clearTimeout(eventBannerTimer);
+    eventBannerTimer = setTimeout(() => {
+      el.classList.remove('show');
+      el.classList.add('hidden');
+    }, kind === 'monopoly' ? 3600 : 2600);
+  }
+
+  function handleGameEvents() {
+    const ev = state.lastEvent;
+    if (!ev || ev.seq <= lastEventSeq) return;
+    lastEventSeq = ev.seq;
+    if (state.phase === 'lobby') return;
+    if (ev.kind === 'monopoly') {
+      showEventBanner(`<span class="eb-ico">👑</span><span><strong>MONOPOLY!</strong> ${esc(ev.playerName)} completed the ${esc(ev.groupName)} color set</span>`, 'monopoly');
+    } else if (ev.kind === 'rent') {
+      const big = ev.amount >= 200;
+      showEventBanner(`<span class="eb-ico">${big ? '💸' : '🪙'}</span><span><strong>${esc(ev.playerName)}</strong> collected <strong>$${ev.amount.toLocaleString()}</strong> rent from ${esc(ev.payerName)}</span>`, big ? 'rent-big' : 'rent');
+    } else if (ev.kind === 'buy') {
+      showEventBanner(`<span class="eb-ico">📜</span><span><strong>${esc(ev.playerName)}</strong> ${ev.auction ? 'won' : 'bought'} <strong>${esc(ev.spaceName)}</strong> for $${ev.amount.toLocaleString()}</span>`, 'buy');
+    } else if (ev.kind === 'deal') {
+      const me = getMe();
+      const dealt = me && state.dealtProperties ? state.dealtProperties[me.id] || [] : [];
+      const names = dealt.map((i) => META.board[i].name).join(' & ');
+      showEventBanner(`<span class="eb-ico">⚡</span><span><strong>Quick-Deal!</strong> ${names ? `You were dealt ${esc(names)}. ` : ''}Rent starts now!</span>`, 'deal');
+    }
+  }
+
+  function renderVictoryExtras() {
+    const awards = state.awards || [];
+    $('victory-awards').innerHTML = awards.length
+      ? `<h3 class="awards-title">Game Superlatives</h3>` +
+        awards
+          .map(
+            (a) => `<div class="award-row"><span class="award-ico">${AWARD_ICONS[a.id] || '🏅'}</span><div><strong>${esc(a.title)}</strong><div class="award-who">${esc(a.playerName)}</div><div class="award-detail">${esc(a.detail)}</div></div></div>`
+          )
+          .join('')
+      : '';
+    const ranked = state.players.slice().sort((a, b) => (b.netWorth || 0) - (a.netWorth || 0));
+    $('victory-standings').innerHTML =
+      `<h3 class="awards-title">Final Standings</h3>` +
+      ranked
+        .map((p, i) => `<div class="standing-row ${p.id === state.winnerId ? 'winner' : ''}"><span>${i + 1}. ${esc(p.name)}${p.bankrupt ? ' (bankrupt)' : ''}</span><span>$${(p.netWorth || 0).toLocaleString()}</span></div>`)
+        .join('');
+  }
+
+  function saveWinnerCard() {
+    const winner = getPlayer(state.winnerId);
+    const c = document.createElement('canvas');
+    c.width = 1200;
+    c.height = 630;
+    const x = c.getContext('2d');
+    const bg = x.createLinearGradient(0, 0, 1200, 630);
+    bg.addColorStop(0, '#5a3b1c');
+    bg.addColorStop(1, '#2e1d0d');
+    x.fillStyle = bg;
+    x.fillRect(0, 0, 1200, 630);
+    x.fillStyle = '#f3e6c8';
+    x.fillRect(36, 36, 1128, 558);
+    x.strokeStyle = '#c9a04a';
+    x.lineWidth = 8;
+    x.strokeRect(56, 56, 1088, 518);
+    x.textAlign = 'center';
+    x.fillStyle = '#8a3b1c';
+    x.font = '800 64px Cinzel, Georgia, serif';
+    x.fillText('BIBLE-OPOLY', 600, 140);
+    x.fillStyle = '#3d6b70';
+    x.font = '600 26px Georgia, serif';
+    x.fillText('Genesis to Heaven · Official Monopoly Rules', 600, 180);
+    x.fillStyle = '#4b3118';
+    x.font = '800 58px Cinzel, Georgia, serif';
+    x.fillText(`🏆 ${winner ? winner.name : 'Winner'} Wins!`, 600, 262);
+    x.font = '500 26px Georgia, serif';
+    x.fillStyle = '#5a4526';
+    const mode = state.houseRules.gameMode === 'quick' ? 'Quick-Deal' : 'Classic';
+    x.fillText(`${mode} game · ${state.players.length} players · ${state.turnNumber} turns${winner ? ` · net worth $${(winner.netWorth || 0).toLocaleString()}` : ''}`, 600, 304);
+    const awards = (state.awards || []).slice(0, 4);
+    x.textAlign = 'left';
+    awards.forEach((a, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const ax = 120 + col * 500;
+      const ay = 350 + row * 92;
+      x.fillStyle = '#fff8e6';
+      x.fillRect(ax, ay, 470, 78);
+      x.strokeStyle = '#d8bd7a';
+      x.lineWidth = 2;
+      x.strokeRect(ax, ay, 470, 78);
+      x.font = '34px serif';
+      x.fillText(AWARD_ICONS[a.id] || '🏅', ax + 16, ay + 50);
+      x.fillStyle = '#8a3b1c';
+      x.font = '700 24px Georgia, serif';
+      x.fillText(a.title, ax + 70, ay + 33);
+      x.fillStyle = '#4b3118';
+      x.font = '600 22px Georgia, serif';
+      x.fillText(a.playerName.slice(0, 28), ax + 70, ay + 62);
+    });
+    x.textAlign = 'center';
+    x.fillStyle = '#7a5512';
+    x.font = '700 26px Georgia, serif';
+    x.fillText('Bible-opoly · rochgames.com', 600, 556);
+    c.toBlob((blob) => {
+      if (!blob) return toast('Could not create the winner card.');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'bible-opoly-winner.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast('Winner Scorecard saved!');
+    }, 'image/png');
+  }
+
   // ---- Game Rendering ----
   function renderGame() {
     $('game-room-code').textContent = state.roomCode;
@@ -642,13 +992,10 @@
 
     const hrLabels = activeHouseRuleLabels(state.houseRules);
     const rPill = $('btn-active-rules-pill');
-    if (hrLabels.length === 0) {
-      rPill.textContent = 'Official Rules';
-      rPill.classList.remove('house-active');
-    } else {
-      rPill.textContent = `${hrLabels.length} House Rule${hrLabels.length > 1 ? 's' : ''}`;
-      rPill.classList.add('house-active');
-    }
+    rPill.textContent = rulesPillText(state.houseRules);
+    rPill.classList.toggle('house-active', hrLabels.length > 0);
+    renderTopbarStatus();
+    handleGameEvents();
 
     renderBoard();
     renderMobileActionBar();
@@ -682,7 +1029,9 @@
       $('victory-subtitle').textContent = winner
         ? `${esc(tokenInfo(winner.token).name)} · Finished with $${winner.cash.toLocaleString()} after ${state.turnNumber} turns.`
         : '';
-      $('btn-rematch').style.display = state.hostId === myPlayerId ? '' : 'none';
+      $('btn-rematch').style.display = '';
+      $('rematch-hint').textContent = 'Quick Rematch restarts with the same players and settings.';
+      renderVictoryExtras();
       $('modal-victory').classList.remove('hidden');
     } else {
       $('modal-victory').classList.add('hidden');
@@ -965,7 +1314,8 @@
           displayPos[playerId] = step.to;
         } else {
           let cur = from;
-          const dur = plan.path.length > 12 ? 110 : STEP_MS;
+          const brisk = state && state.briskBots;
+          const dur = plan.path.length > 12 ? (brisk ? 80 : 110) : brisk ? 105 : STEP_MS;
           for (const nxt of plan.path) {
             playHopSound();
             await hopTo(el, cur, nxt, dur, plan.path.length > 12 ? 0.4 : 0.55);
@@ -999,7 +1349,7 @@
     if (soundMuted) return;
     try {
       const a = new Audio('/sounds/hop.mp3');
-      a.volume = 0.32;
+      a.volume = Math.max(0, Math.min(1, sfxVolume * 0.7));
       a.play().catch(() => {});
     } catch (_) {}
   }
@@ -1129,7 +1479,7 @@
     const latestLog = state.log.length ? state.log[state.log.length - 1].text : 'Roll the dice to begin!';
     const turnText = current
       ? current.id === myPlayerId
-        ? `<span class="turn-tok piece-slot">${pieceSvg(current.token, tokenInfo(current.token).color)}</span> <span class="turn-status-text">Your Turn · ${esc(current.name)}</span>`
+        ? `<span class="turn-tok piece-slot">${pieceSvg(current.token, tokenInfo(current.token).color)}</span> <span class="turn-status-text">${esc(myTurnPrompt())}</span>`
         : `<span class="turn-tok piece-slot">${pieceSvg(current.token, tokenInfo(current.token).color)}</span> <span class="turn-status-text">${esc(current.name)}'s Turn</span>`
       : '';
 
@@ -1209,6 +1559,8 @@
             <div class="player-meta">
               <div class="player-name">${esc(p.name)} ${p.id === myPlayerId ? '(You)' : ''}</div>
               <div class="player-loc"><span class="mini-ico pin">${SVG.pin}</span>${esc(loc)}</div>
+              <div class="player-net">Net worth $${(p.netWorth ?? p.cash).toLocaleString()}</div>
+              <div class="set-progress" title="Color sets: owned / total">${(p.colorSets || []).filter((cs) => cs.owned > 0).map((cs) => `<span class="set-pip ${cs.owned === cs.total ? 'complete' : ''}" style="--sc:${(META.board.find((b) => b.group === cs.group) || {}).color || '#888'}" title="${esc(cs.name)} ${cs.owned}/${cs.total}">${cs.owned}/${cs.total}</span>`).join('')}</div>
               <div class="player-tags">
                 <span class="mini-tag">${propCount} prop${propCount === 1 ? '' : 's'}</span>
                 ${p.jailCardsCount > 0 ? `<span class="mini-tag key">${SVG.key} ${p.jailCardsCount}</span>` : ''}
@@ -1660,15 +2012,19 @@
   function renderRulesModal() {
     const box = $('rules-dynamic-house');
     if (!state) {
-      box.innerHTML = '<strong>Default Mode:</strong> Exact Official US Monopoly Rules (toggle optional House Rules when you create a room).';
+      box.innerHTML = '<strong>Default Mode:</strong> Exact Official US Monopoly Rules. Choose Classic or ⚡ Quick-Deal on the home screen or in the lobby.';
       return;
     }
     const labels = activeHouseRuleLabels(state.houseRules);
-    if (labels.length === 0) {
-      box.innerHTML = '<strong>Official Rules Active in This Room:</strong> No house rules enabled — pure official Monopoly rules.';
-    } else {
-      box.innerHTML = `<strong>Active House Rules in This Room:</strong> ${labels.map((l) => `<span class="mini-tag">${esc(l)}</span>`).join(' ')}`;
-    }
+    const hr = state.houseRules;
+    const pace = hr.gameMode === 'quick'
+      ? `<strong>⚡ Quick-Deal (official short game):</strong> ${hr.quickDealCount === 3 ? 3 : 2} Title Deeds dealt to each player, paid at printed price.`
+      : '<strong>Classic setup:</strong> every property starts unowned.';
+    const timer = hr.turnTimer ? ` Turn timer: ${hr.turnTimer}s.` : '';
+    const house = labels.length
+      ? ` <strong>House Rules:</strong> ${labels.map((l) => `<span class="mini-tag">${esc(l)}</span>`).join(' ')}`
+      : ' No house rules — pure official Monopoly rules.';
+    box.innerHTML = pace + timer + house;
   }
 
   init();

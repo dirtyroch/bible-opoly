@@ -3,10 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Bible-opoly · Roch Games</title>
-  <meta name="description" content="Bible-opoly — Exact official Monopoly rules on a chronological Biblical board from Genesis to Heaven, with optional house rules." />
+  <title>Bible-opoly · Official Monopoly Rules on a Bible Board · Roch Games</title>
+  <meta name="description" content="Play Bible-opoly free in your browser: exact official Monopoly rules on a chronological Bible board from Genesis to Heaven. 2–10 players, solo vs AI bots, Quick-Deal mode, no account needed." />
   <meta name="theme-color" content="#4b3118" />
+  <link rel="canonical" href="/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Roch Games" />
+  <meta property="og:title" content="Bible-opoly · Official Monopoly Rules, Genesis to Heaven" />
+  <meta property="og:description" content="Exact official Monopoly rules on a chronological Bible board. Play with 2–10 friends or solo vs AI bots — no account needed." />
+  <meta property="og:image" content="/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Bible-opoly — Genesis to Heaven board game on Roch Games" />
+  <meta property="og:url" content="/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Bible-opoly · Official Monopoly Rules, Genesis to Heaven" />
+  <meta name="twitter:description" content="Exact official Monopoly rules on a chronological Bible board. 2–10 players or solo vs AI bots, no account needed." />
+  <meta name="twitter:image" content="/og-card.png" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -38,8 +53,18 @@
         <div id="home-token-grid" class="token-grid"></div>
       </div>
 
+      <div class="home-mode" role="radiogroup" aria-label="Game pace">
+        <button type="button" id="mode-classic" class="mode-chip selected" role="radio" aria-checked="true" data-mode="classic">
+          <strong>Classic</strong><span>Official setup</span>
+        </button>
+        <button type="button" id="mode-quick" class="mode-chip" role="radio" aria-checked="false" data-mode="quick">
+          <strong>⚡ Quick-Deal</strong><span>2 deeds each · faster</span>
+        </button>
+      </div>
+
       <div class="home-actions">
-        <button id="btn-create-room" class="btn btn-primary btn-lg">Create New Table</button>
+        <button id="btn-solo" class="btn btn-primary btn-lg btn-solo">▶ Play Solo vs Bots</button>
+        <button id="btn-create-room" class="btn btn-gold btn-lg">Create Table · Host Friends</button>
         <div class="divider-or"><span>OR JOIN A TABLE</span></div>
         <div class="join-row">
           <input id="input-room-code" type="text" maxlength="6" placeholder="ROOM CODE" class="code-input" />
@@ -48,7 +73,7 @@
       </div>
 
       <div class="home-footer">
-        <button id="btn-home-rules" class="btn-link"><svg class="ui-ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 6h16v20H8z" fill="#f1d58a" stroke="#7a5512" stroke-width="1.3"/><rect x="5" y="4.5" width="22" height="4" rx="2" fill="#c89a3a" stroke="#7a5512" stroke-width="1.2"/><rect x="5" y="23.5" width="22" height="4" rx="2" fill="#c89a3a" stroke="#7a5512" stroke-width="1.2"/><path d="M11 12h10M11 16h10M11 20h7" stroke="#7a5512" stroke-width="1.3" stroke-linecap="round"/></svg> Official Rules &amp; House Rules Guide</button>
+        <button id="btn-home-rules" class="btn-link"><svg class="ui-ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 6h16v20H8z" fill="#f1d58a" stroke="#7a5512" stroke-width="1.3"/><rect x="5" y="4.5" width="22" height="4" rx="2" fill="#c89a3a" stroke="#7a5512" stroke-width="1.2"/><rect x="5" y="23.5" width="22" height="4" rx="2" fill="#c89a3a" stroke="#7a5512" stroke-width="1.2"/><path d="M11 12h10M11 16h10M11 20h7" stroke="#7a5512" stroke-width="1.3" stroke-linecap="round"/></svg> How to Play &amp; Official Rules</button>
         <span class="dot-sep">·</span>
         <span class="muted">2–10 Players · Solo with AI Bots</span>
       </div>
@@ -75,7 +100,7 @@
       <div class="parchment-panel">
         <div class="panel-head">
           <h2>Players at the Table <span id="lobby-player-count" class="badge">0/10</span></h2>
-          <button id="btn-add-bot" class="btn btn-sm btn-gold">+ Add AI Bot</button>
+          <button id="btn-add-bot" class="btn btn-sm btn-gold">+ Add Bot</button>
         </div>
         <div id="lobby-players" class="lobby-player-list"></div>
 
@@ -96,6 +121,29 @@
             <h2>Rules &amp; House Rules</h2>
             <span id="lobby-rules-status" class="badge badge-official">Official Rules</span>
           </div>
+          <div class="pace-box">
+            <div class="pace-title">Game Pace</div>
+            <div class="home-mode" role="radiogroup" aria-label="Game pace">
+              <button type="button" id="lobby-mode-classic" class="mode-chip selected" role="radio" aria-checked="true" data-lmode="classic">
+                <strong>Classic</strong><span>Official setup</span>
+              </button>
+              <button type="button" id="lobby-mode-quick" class="mode-chip" role="radio" aria-checked="false" data-lmode="quick">
+                <strong>⚡ Quick-Deal</strong><span>Official short game</span>
+              </button>
+            </div>
+            <p id="pace-desc" class="rule-desc">Classic: every property starts unowned, exactly like official Monopoly.</p>
+            <div class="pace-options">
+              <label class="pace-opt" id="opt-quickDealCount">Deeds dealt
+                <select id="rule-quickDealCount" class="select-sm"><option value="2">2 each</option><option value="3">3 each</option></select>
+              </label>
+              <label class="pace-opt">Turn timer
+                <select id="rule-turnTimer" class="select-sm"><option value="0">Off</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select>
+              </label>
+              <label class="pace-opt toggle-inline"><input type="checkbox" id="rule-briskBots" /> Brisk bots</label>
+            </div>
+          </div>
+          <details class="house-rules-details">
+          <summary>Optional House Rules <span id="lobby-house-count" class="muted"></span></summary>
           <p class="rules-intro">Exact official Monopoly rules are active by default. The host may enable optional house rules below:</p>
 
           <div class="house-rule-row">
@@ -165,6 +213,7 @@
             </div>
             <input type="checkbox" id="rule-fastStart" />
           </label>
+          </details>
         </div>
 
         <div class="parchment-panel lobby-chat-panel">
@@ -181,24 +230,53 @@
 
   <!-- ========== ACTIVE GAME VIEW ========== -->
   <section id="view-game" class="view">
-    <header class="topbar">
+    <header class="topbar game-topbar">
       <div class="topbar-left">
         <img src="/logo.svg" alt="" class="mini-logo" />
-        <span class="topbar-title">BIBLE-OPOLY</span>
-        <button id="btn-copy-code-game" class="pill pill-gold" title="Copy Room Code">
-          <strong id="game-room-code">----</strong>
-        </button>
-        <div class="pill pill-bank" title="Bank Housing Supply (Official 32 Chapels / 12 Temples)">
-          <svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v3M6.8 2.2h2.4" stroke="#f6e7bd" stroke-width="1.1"/><path d="M4 8l4-4 4 4z" fill="#e8c98a" stroke="#5a3a12" stroke-width=".8"/><rect x="4.5" y="8" width="7" height="6.5" fill="#f3e3bd" stroke="#5a3a12" stroke-width=".8"/><path d="M7 14.5v-3a1 1 0 0 1 2 0v3" fill="#6b4420"/></svg> <span id="bank-houses">32</span> &nbsp;·&nbsp; <svg class="ui-ico wide" viewBox="0 0 22 16" aria-hidden="true"><path d="M2 6l9-4.5L20 6z" fill="#e8c98a" stroke="#5a1a12" stroke-width=".8"/><rect x="3" y="6" width="16" height="1.6" fill="#c4623a"/><g fill="#f6ecd2" stroke="#6b4420" stroke-width=".5"><rect x="4" y="7.6" width="2" height="6"/><rect x="8" y="7.6" width="2" height="6"/><rect x="12" y="7.6" width="2" height="6"/><rect x="16" y="7.6" width="2" height="6"/></g><rect x="2" y="13.4" width="18" height="1.8" fill="#b8843f" stroke="#5a3a12" stroke-width=".6"/></svg> <span id="bank-hotels">12</span>
-        </div>
+        <div id="topbar-turn" class="topbar-turn" aria-live="polite">Your turn</div>
       </div>
       <div class="topbar-right">
-        <button id="btn-active-rules-pill" class="pill pill-rules" title="View Rules & Active House Rules">Official Rules</button>
-        <button id="btn-music-toggle" class="btn btn-ghost btn-sm" title="Turn music off" aria-label="Background music" aria-pressed="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 20.5V9.5C5.5 5.2 9.5 3 14 3c2.6 0 4.5.9 4.5.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3.5 20.5h17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 19.5V7.2M12.3 19.5V4.6M15.6 19.5V4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
-        <button id="btn-sound-toggle" class="btn btn-ghost btn-sm" title="Toggle sound effects" aria-label="Sound effects"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>
-        <button id="btn-game-rules" class="btn btn-ghost btn-sm">? Rules</button>
+        <div id="topbar-worth" class="topbar-worth" title="Your cash and net worth">
+          <span class="tw-cash" id="topbar-cash">$1,500</span>
+          <span class="tw-net" id="topbar-net">Net $1,500</span>
+        </div>
+        <span id="turn-timer-pill" class="pill pill-timer hidden" title="Turn timer">⏱ <span id="turn-timer-val">45</span>s</span>
+        <button id="btn-game-rules" class="btn btn-ghost btn-sm" title="How to Play & Official Rules">? Rules</button>
+        <div class="menu-wrap">
+          <button id="btn-game-menu" class="btn btn-ghost btn-sm btn-menu" aria-haspopup="true" aria-expanded="false" aria-controls="game-menu" title="Menu: invite, sound, music" aria-label="Game menu">☰</button>
+          <div id="game-menu" class="game-menu hidden" role="menu">
+            <div class="menu-row">
+              <span class="menu-label">Room</span>
+              <button id="btn-copy-code-game" class="pill pill-gold" title="Copy invite link"><strong id="game-room-code">----</strong></button>
+            </div>
+            <button id="btn-share-invite" class="btn btn-gold btn-sm btn-block" role="menuitem">🔗 Copy Invite Link</button>
+            <div class="menu-row">
+              <span class="menu-label">Rules</span>
+              <button id="btn-active-rules-pill" class="pill pill-rules" title="View Rules & Active House Rules">Official Rules</button>
+            </div>
+            <div class="menu-row">
+              <span class="menu-label">Bank supply</span>
+              <div class="pill pill-bank" title="Bank Housing Supply (Official 32 Chapels / 12 Temples)">
+          <svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v3M6.8 2.2h2.4" stroke="#f6e7bd" stroke-width="1.1"/><path d="M4 8l4-4 4 4z" fill="#e8c98a" stroke="#5a3a12" stroke-width=".8"/><rect x="4.5" y="8" width="7" height="6.5" fill="#f3e3bd" stroke="#5a3a12" stroke-width=".8"/><path d="M7 14.5v-3a1 1 0 0 1 2 0v3" fill="#6b4420"/></svg> <span id="bank-houses">32</span> &nbsp;·&nbsp; <svg class="ui-ico wide" viewBox="0 0 22 16" aria-hidden="true"><path d="M2 6l9-4.5L20 6z" fill="#e8c98a" stroke="#5a1a12" stroke-width=".8"/><rect x="3" y="6" width="16" height="1.6" fill="#c4623a"/><g fill="#f6ecd2" stroke="#6b4420" stroke-width=".5"><rect x="4" y="7.6" width="2" height="6"/><rect x="8" y="7.6" width="2" height="6"/><rect x="12" y="7.6" width="2" height="6"/><rect x="16" y="7.6" width="2" height="6"/></g><rect x="2" y="13.4" width="18" height="1.8" fill="#b8843f" stroke="#5a3a12" stroke-width=".6"/></svg> <span id="bank-hotels">12</span>
+        </div>
+            </div>
+            <div class="menu-row menu-audio">
+              <button id="btn-music-toggle" class="btn btn-ghost btn-sm" title="Turn music off" aria-label="Background music" aria-pressed="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 20.5V9.5C5.5 5.2 9.5 3 14 3c2.6 0 4.5.9 4.5.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3.5 20.5h17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 19.5V7.2M12.3 19.5V4.6M15.6 19.5V4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+              <span class="menu-label">Music</span>
+              <input type="range" id="music-volume" min="0" max="100" value="28" aria-label="Music volume" />
+            </div>
+            <div class="menu-row menu-audio">
+              <button id="btn-sound-toggle" class="btn btn-ghost btn-sm" title="Toggle sound effects" aria-label="Sound effects"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>
+              <span class="menu-label">Sound FX</span>
+              <input type="range" id="sfx-volume" min="0" max="100" value="45" aria-label="Sound effects volume" />
+            </div>
+            <button id="btn-menu-leave" class="btn btn-ghost btn-sm btn-block" role="menuitem">Leave Game</button>
+          </div>
+        </div>
       </div>
     </header>
+
+    <div id="event-banner" class="event-banner hidden" aria-live="polite"></div>
 
     <div class="game-layout">
       <!-- Board Stage -->
@@ -271,6 +349,25 @@
       <h2 class="modal-title"><svg class="ui-ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 6h16v20H8z" fill="#f1d58a" stroke="#7a5512" stroke-width="1.3"/><rect x="5" y="4.5" width="22" height="4" rx="2" fill="#c89a3a" stroke="#7a5512" stroke-width="1.2"/><rect x="5" y="23.5" width="22" height="4" rx="2" fill="#c89a3a" stroke="#7a5512" stroke-width="1.2"/><path d="M11 12h10M11 16h10M11 20h7" stroke="#7a5512" stroke-width="1.3" stroke-linecap="round"/></svg> Bible-opoly · Official Rules</h2>
       <div id="rules-dynamic-house" class="active-house-box"></div>
       <div class="rules-scroll">
+        <div class="rules-quickstart">
+          <h3>How to Play in 30 Seconds</h3>
+          <ol>
+            <li><strong>Roll</strong> both dice and move your token clockwise.</li>
+            <li><strong>Buy</strong> the unowned property you land on — or decline, and it goes to <strong>auction</strong>.</li>
+            <li><strong>Collect rent</strong> when others land on your properties. Own a whole color set to charge double and build.</li>
+            <li><strong>Trade</strong> to complete color sets, <strong>build Chapels &amp; Temples</strong>, and drive rivals bankrupt.</li>
+            <li>The <strong>last solvent player wins</strong>. The banner always tells you what to do next.</li>
+          </ol>
+        </div>
+
+        <h3>Classic vs ⚡ Quick-Deal</h3>
+        <ul>
+          <li><strong>Classic:</strong> exact official setup — every player starts with $1,500 and every property starts unowned.</li>
+          <li><strong>⚡ Quick-Deal (official Monopoly short game):</strong> the Title Deeds are shuffled and <strong>2 deeds are dealt to each player</strong> (host may choose 3). Each player immediately <strong>pays the Bank the printed price</strong> of the deeds received. Every other rule is exactly official, so rent and trades start on turn 1.</li>
+          <li><strong>Turn timer (optional):</strong> if a player runs out of time the game takes the neutral action — rolls the dice, declines an unowned property (starting the official auction), passes in an auction, or ends the turn. It never buys, builds, or declares bankruptcy for you.</li>
+          <li><strong>Brisk bots</strong> act in under a second so nobody waits around.</li>
+        </ul>
+
         <h3>1. Objective &amp; Starting</h3>
         <p>Journey chronologically through the Bible from <strong>Genesis (GO)</strong> through Egypt, the Wilderness, Bethlehem, Nazareth, Colossae, Rome, and all the way to the <strong>Pearly Gates</strong> and <strong>Heaven</strong>. The last solvent player wins! Everyone starts with $1,500 (unless a House Rule changes starting cash).</p>
 
@@ -324,10 +421,14 @@
       <div class="victory-crown"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36l-2-20 12 8 8-14 8 14 12-8-2 20z" fill="#e8c98a" stroke="#7a5512" stroke-width="1.6" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="5" rx="2" fill="#c9a04a" stroke="#7a5512" stroke-width="1.4"/><circle cx="24" cy="9" r="2.4" fill="#1f6f78"/><circle cx="24" cy="28" r="3" fill="#c4623a"/></svg></div>
       <h2 id="victory-title">Victory!</h2>
       <p id="victory-subtitle" class="muted"></p>
+      <div id="victory-awards" class="victory-awards"></div>
+      <div id="victory-standings" class="victory-standings"></div>
       <div class="victory-actions">
-        <button id="btn-rematch" class="btn btn-primary btn-lg">Play Again</button>
+        <button id="btn-rematch" class="btn btn-primary btn-lg">⚡ Quick Rematch</button>
+        <button id="btn-save-card" class="btn btn-gold btn-lg">Save Winner Card</button>
         <button class="btn btn-ghost btn-lg" data-close="modal-victory">View Board</button>
       </div>
+      <p id="rematch-hint" class="muted small center-text"></p>
     </div>
   </div>
 
